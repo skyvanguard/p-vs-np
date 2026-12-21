@@ -120,3 +120,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [43](43-reducciones-aleatorias-locales.md) extiende la cota a reducciones aleatorizadas con error en ambos lados y semillas compartidas.
 
 [44](44-consultas-adaptativas-y-sat.md) trata consultas adaptativas por salida y aplica la cota a una familia de instancias SAT.
+
+[45](45-muestreo-simetrico-uniforme.md) combina generadores de correlación con muestreo uniforme para una clase de circuitos simétricos. La deducción usa dos teoremas externos y deja abierta la extensión a `ACC⁰`.
