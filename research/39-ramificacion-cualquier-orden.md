@@ -20,4 +20,10 @@ En el régimen elegido, `r,k=O(ℓ+2^{c√ℓ})`. El tamaño es `2^{2c√ℓ+O(l
 
 El orden puede depender del programa, pero queda fijado antes de leer la entrada. La prueba no cubre órdenes adaptativos, lecturas repetidas ni circuitos generales. El argumento usa el teorema externo de Forbes y Kelley.
 
+## Consecuencia para fórmulas de lectura única
+
+Una fórmula binaria en la que cada variable aparece una sola vez se evalúa mediante un programa de lectura única de anchura `O(n)` para algún orden fijo de sus `n` variables. En cada nodo se evalúa primero el subárbol con más hojas y luego el otro. El resultado del primero ocupa un bit mientras se evalúa el segundo. Cada bit pendiente corresponde a un descenso al subárbol menor, que tiene a lo sumo la mitad de las hojas del padre. Hay como máximo `⌊log₂ n⌋` bits pendientes, más un número constante de bits de trabajo.
+
+El recorrido y las operaciones internas se fijan al conocer la fórmula. Las operaciones entre dos lecturas se incorporan a la transición siguiente. Las variables ausentes se pueden leer al final sin cambiar el resultado. Por tanto, la cota excluye todas las fórmulas binarias de lectura única sobre la tabla. No se aplica a fórmulas que repiten variables.
+
 Fuente — Michael A. Forbes y Zander Kelley, [Pseudorandom Generators for Read-Once Branching Programs, in Any Order](https://arxiv.org/abs/1808.06265), secciones 4 y 6. La comprobación finita de independencia de las evaluaciones está en `mcsp_ac0_check.py`.
