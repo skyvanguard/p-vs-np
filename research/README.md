@@ -52,6 +52,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [31](31-frontera-parametros-mcsp.md) delimita la enumeración casi lineal y la construcción aleatoria con oráculo NP.
 
+[32](32-conteo-local-mcsp.md) elimina la selección aleatoria mediante bloques y conteo local.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
@@ -85,6 +87,7 @@ python -B research/mcsp_depth_two_check.py
 python -B research/mcsp_ac0_check.py
 python -B research/mcsp_design_check.py
 python -B research/mcsp_small_size_check.py
+python -B research/mcsp_block_count_check.py
 python -B research/head_distance_check.py
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdCircuit.lean
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
