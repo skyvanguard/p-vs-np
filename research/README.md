@@ -22,6 +22,14 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [16](16-listas-y-umbrales.md) estudia una reducción con promesa desde listas de soporte pequeño y explica su límite de parámetros.
 
+[17](17-polinomios-y-permutaciones.md) limita los generadores polinómicos sobre campos finitos con cambios de índices públicos.
+
+[18](18-sesgo-y-recurrencias.md) construye una distribución de sesgo pequeño y muestra cómo distinguirla mediante recurrencias.
+
+[19](19-productos-y-complejidad-lineal.md) amplía la construcción con productos y acota su complejidad lineal.
+
+[20](20-combinar-secuencias.md) combina secuencias con una función de paridad impar y analiza sus proyecciones pequeñas.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
@@ -44,6 +52,10 @@ python -B research/mcsp_affine_parity_check.py
 python -B research/mcsp_communication_check.py
 python -B research/mcsp_representative_check.py
 python -B research/mcsp_dictionary_check.py
+python -B research/mcsp_polynomial_check.py
+python -B research/mcsp_recurrence_check.py
+python -B research/mcsp_product_check.py
+python -B research/mcsp_combination_check.py
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdCircuit.lean
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
 ```
