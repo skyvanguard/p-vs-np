@@ -128,3 +128,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [47](47-presupuestos-kumar.md) aplica las cotas de Kumar a presupuestos mayores para cada tipo de puerta por separado.
 
 [48](48-paridad-y-aridad-logaritmica.md) construye un muestreador para paridad de conjunciones de aridad logarítmica. Ejecutar `python -B research/parity_log_sampler_check.py` para las comprobaciones finitas.
+
+[49](49-simetria-periodica.md) extiende el muestreador a funciones periódicas del conteo de conjunciones. Ejecutar `python -B research/periodic_symmetric_sampler_check.py`.
