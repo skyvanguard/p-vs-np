@@ -195,3 +195,19 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   (stateVar/headVar/symVar) y hasTransitionB para la maquina
   que calcule encode completo. El paso 5 de notes/10 sigue
   esperando propuestas del otro agente.
+
+## Actualizacion ronda 17
+
+- Trabajo actual: nuevo CookLevinAlgebra.lean (409 lineas). Se
+  fijo la interfaz ComputesInSteps y se probaron su composicion
+  (ComputesInSteps.compose) e instancias para writeListMachine y
+  appendMachine, mas la demo writeListConcat_computesInSteps.
+- Resultados verificados: lake build EXIT 0 (8728 jobs); axiomas
+  estandar; sin sorry en el archivo nuevo; enunciados de Challenge
+  intactos. Re-scope: el Challenge solo exige completitud; el
+  capstone de computabilidad de encode es existencial y se ataca
+  por algebra de composicion.
+- Bloqueos: ninguno de build. Proximos pasos: codificacion de
+  Lit (par variable, signo) a simbolos de cinta para enunciar
+  ComputesInSteps sobre encode; instanciar scanRightMachine y
+  checkTransitionMachine (este como decisor, no como funcion).

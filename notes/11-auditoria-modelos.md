@@ -382,6 +382,44 @@ los teoremas nuevos: [propext, Quot.sound] o
 Challenge intencionales; git diff --stat -- 'Formalization/Challenge*'
 = 0.
 
+### Ronda 17: capa de algebra ComputesInSteps (CookLevinAlgebra.lean)
+
+Re-scope previo: el Challenge (ChallengeCookLevin.lean) solo exige
+completitud (encode_sat_of_acceptingTrace, ya probada). La
+computabilidad polinomica de encode por una maquina es una
+obligacion de la hoja de ruta, no del enunciado; su forma correcta
+es existencial: existe M y t con ComputesInSteps M encode t y
+PolyTimeBound t. No se construye la maquina monolito.
+
+- ComputesInSteps P M f h lb t: desde cualquier cabezal h0 <=
+  input.length sobre cintas admisibles P input, la maquina acepta
+  en <= t h0 input.length pasos, con cabezal final h h0 input.length,
+  cinta final f h0 input de longitud exacta lb h0 input.length, sin
+  aceptar antes ni salir de sus estados. P restringe las cintas
+  admisibles (appendMachine exige simboles > 0).
+- composeMachine_trace_components: composicion de trazas desde
+  cabezal arbitrario (generaliza composeMachine_acceptingTrace a
+  componentes; los pasos se delegan en composeTrace_steps, que no
+  depende del cabezal inicial).
+- ComputesInSteps.compose: preserva la interfaz componiendo f,
+  h, lb y sumando t1 + 1 + t2, bajo hdom (la salida de la primera
+  es admisible para la segunda) y hh1 (el cabezal final de la
+  primera queda estrictamente dentro de su cinta).
+- Instancias: writeListMachine_computesInSteps (cualquier cinta
+  inicial) y appendMachine_computesInSteps (cintas sin blancos).
+  writeListConcat_computesInSteps demuestra el algebra sobre la
+  composicion de dos escrituras de la ronda 16: cabezal final
+  h0 + xs.length + ys.length y cota independiente de la longitud
+  de la entrada.
+
+Verificacion: lake build EXIT 0 (8728 jobs); #print axioms de los
+teoremas nuevos: [propext, Quot.sound] o
+[propext, Classical.choice, Quot.sound]; sin sorry en el archivo;
+diff de Challenge = 0. Pendiente: instanciar la interfaz para las
+otras primitivas (scan, checkTransition como decisor) y definir
+la codificacion de Lit a simbolos para enunciar el capstone sobre
+encode.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son

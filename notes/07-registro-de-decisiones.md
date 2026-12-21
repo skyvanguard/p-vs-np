@@ -202,6 +202,19 @@ salida se conservan (son el control negativo del proyecto).
     jobs). Pendiente: contadores de indices y hasTransitionB para
     la maquina que calcule encode completo. Estado: en curso.
 
+26. **2026-12-21 — Capa de algebra ComputesInSteps (ronda 17).**
+    Nuevo archivo CookLevinAlgebra.lean: interfaz ComputesInSteps
+    (desde cabezal arbitrario, con dominio P y longitud exacta lb),
+    composeMachine_trace_components y ComputesInSteps.compose
+    (composicion de f/h/lb y suma de cotas). Instancias:
+    writeListMachine_computesInSteps y appendMachine_computesInSteps,
+    y demo writeListConcat_computesInSteps. Re-scope registrado:
+    el Challenge solo exige completitud; el objetivo de computabilidad
+    de encode es existencial (existe M, t), no la maquina monolito.
+    Axiomas estandar, sin sorryAx; lake build EXIT 0 (8728 jobs).
+    Pendiente: codificacion de Lit a simbolos y capstone sobre encode.
+    Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*
