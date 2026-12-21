@@ -1,0 +1,42 @@
+# Investigación matemática
+
+## Prioridad para el agente
+
+La ruta más directa hacia P ≠ NP de esta colección es la magnificación para algoritmos de flujo y MCSP. Empezar por [07](07-flujo-bajo-p-igual-np.md) y [05](05-magnificacion-y-comunicacion.md). La construcción condicional explica el modelo y el protocolo de comunicación descarta una prueba ingenua. No se ha obtenido la cota inferior necesaria.
+
+[06](06-una-cinta-y-umbrales.md) compara la brecha de parámetros en un resultado publicado sobre máquinas de una cinta. Antes de intentar una transferencia, revisar los cuantificadores y los costos de longitud.
+
+[08](08-obstruccion-transferencia-local.md) demuestra una limitación para transferir umbrales mediante circuitos de consulta pequeños y da una cota necesaria sobre sus recursos.
+
+[09](09-relleno-umbrales.md) da una reducción exacta en la dirección inversa y cuantifica el costo de aumentar la longitud.
+
+[10](10-refutadores-y-memorizacion.md) estudia refutadores de testigos y una limitación de la memorización directa. [11](11-formalizacion-circuitos.md) documenta las pruebas Lean de la obstrucción local para circuitos y fórmulas.
+
+[12](12-consultas-y-frontera.md) obtiene una cota de consultas mediante la frontera del conjunto de tablas de circuitos pequeños.
+
+[13](13-paridad-y-generadores.md) identifica un distinguidor lineal para generadores basados en compresión afín.
+
+## Otras rutas
+
+- [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
+- [02](02-puente-condicional.md) explica una implicación condicional entre P=NP y cotas de circuitos para EXP.
+- [03](03-3sat-y-cotas.md) documenta la conexión entre algoritmos SAT y cotas no uniformes de Williams.
+
+## Comprobaciones
+
+Desde la raíz ejecutar
+
+```bash
+python -B research/tseitin_width_check.py
+python -B research/mcsp_prefix_check.py
+python -B research/mcsp_stream_merge_check.py
+python -B research/mcsp_threshold_check.py
+python -B research/mcsp_padding_check.py
+python -B research/refuter_memorization_check.py
+python -B research/mcsp_boundary_check.py
+python -B research/mcsp_affine_parity_check.py
+elan run leanprover/lean4:v4.33.1 lean research/ThresholdCircuit.lean
+elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
+```
+
+Los scripts verifican instancias finitas. Las demostraciones generales y sus hipótesis están en los documentos. Ninguna de estas notas demuestra P ≠ NP. Las formalizaciones locales y la revisión de las fuentes siguen siendo tareas independientes.
