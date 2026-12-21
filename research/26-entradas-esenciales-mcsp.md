@@ -17,3 +17,5 @@ Esta cota vale para cualquier separador, incluso no uniforme. No alcanza `N^{1+�
 ## Comprobación finita
 
 Ejecutar `python -B research/mcsp_essential_check.py` desde la raíz. El script verifica por enumeración el argumento de cobertura en una familia pequeña de tablas.
+
+`research/EssentialInputs.lean` formaliza el conteo finito y la variación del separador mediante `exists_far` y `separator_varies`. Desde `formalization/`, ejecutar `lake env lean ../research/EssentialInputs.lean` con Mathlib instalado. La estimación de Hoeffding y el conteo del grafo de puertas permanecen en la demostración escrita.
