@@ -68,6 +68,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [40](40-frontera-viva-circuitos.md) traduce la cota a órdenes topológicos con pocos valores vivos.
 
+[41](41-limite-frontera-rejilla.md) muestra el límite de convertir esa frontera en una cota general de tamaño.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
