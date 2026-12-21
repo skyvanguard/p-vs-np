@@ -225,3 +225,18 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   de longitudes de clausulas) y contadores de indices
   stateVar/headVar/symVar. El paso 5 de notes/10 sigue esperando
   propuestas del otro agente.
+
+## Actualizacion ronda 19
+
+- Trabajo actual: algebra PolyTimeBoundC/PolyTimeBound2 en
+  MachineTimeDefs.lean; compose_polyTimeBound2 y puente
+  encodeSym <-> encode (separadores 0, decodeClauses) en
+  CookLevinAlgebra.lean; EncodeComputesGoal universal y
+  EncodeComputesGoal_imp_reduction en CookLevinCapstone.lean.
+- Resultados verificados: lake build EXIT 0 (8729 jobs); axiomas
+  estandar; sin sorry; enunciados de Challenge intactos.
+- Bloqueos: ninguno de build. Proximos pasos (subobjetivos del
+  capstone): (1) cota del numero total de literales de encode,
+  (2) contadores de indices stateVar/headVar/symVar, (3)
+  generacion de exactlyOne, (4) filtro hasTransitionB, (5)
+  composicion de las 8 familias.

@@ -228,6 +228,18 @@ salida se conservan (son el control negativo del proyecto).
     (5) composicion de las 8 familias. Axiomas estandar, sin
     sorryAx; lake build EXIT 0 (8729 jobs). Estado: en curso.
 
+28. **2026-12-21 — Algebra PolyTimeBound, puente encodeSym y
+    corolario de pago (ronda 19).** MachineTimeDefs.lean:
+    PolyTimeBoundC/PolyTimeBound2 y lemas add/mul/comp/const_mul/
+    mono. CookLevinAlgebra.lean: ComputesInSteps.compose_polyTimeBound2;
+    encodeSym con separadores 0, litOfSym, decodeClauses y
+    decodeClauses_encodeSym (fidelidad encodeSym <-> encode) +
+    satisfiable_encodeSym_iff. CookLevinCapstone.lean:
+    EncodeComputesGoal en forma universal y corolario condicional
+    EncodeComputesGoal_imp_reduction (reduccion determinista
+    polinomica NP -> SAT). Axiomas estandar, sin sorryAx; lake
+    build EXIT 0 (8729 jobs). Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

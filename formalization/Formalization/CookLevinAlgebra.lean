@@ -427,21 +427,31 @@ theorem litSym_inj {a b : Lit} (h : litSym a = litSym b) : a = b := by
     cases b₁ <;> cases b₂ <;> (try rfl) <;> (exfalso; simp [litSym] at h; omega)
   rw [hv, hb]
 
-/-- encode como lista plana de simbolos: cada clausula se codifica
-    con litSym y se concatenan las clausulas en orden. La longitud
-    es la suma de las longitudes de las clausulas. -/
+/-- encode como lista de simbolos con separadores: cada clausula
+    se codifica con litSym y se cierra con un blanco 0. Los
+    separadores son necesarios para la fidelidad: sin ellos,
+    [[a, b]] y [[a], [b]] tendrian la misma serializacion plana.
+    La longitud es la suma de las longitudes de las clausulas mas
+    una por clausula (el separador). -/
 def encodeSym (M : Machine) (input : List Symbol) (T : Nat) : List Symbol :=
-  (encode M input T).flatMap (fun clause => clause.map litSym)
+  (encode M input T).flatMap (fun clause => clause.map litSym ++ [0])
 
 theorem encodeSym_length {M : Machine} {input : List Symbol} {T : Nat} :
-    (encodeSym M input T).length = ((encode M input T).map List.length).sum := by
-  simp [encodeSym, List.length_flatMap, List.length_map]
+    (encodeSym M input T).length =
+      ((encode M input T).map (fun cl => cl.length + 1)).sum := by
+  simp [encodeSym, List.length_flatMap, List.length_append, List.length_map]
 
-theorem encodeSym_pos {M : Machine} {input : List Symbol} {T : Nat}
-    (s : Symbol) (hs : s ∈ encodeSym M input T) : 0 < s := by
-  simp only [encodeSym, List.mem_flatMap, List.mem_map] at hs
-  obtain ⟨clause, _hcl, lit, _hlit, rfl⟩ := hs
-  exact litSym_pos lit
+/-- Todo simbolo de encodeSym es un separador 0 o la imagen de un
+    literal por litSym (en particular, los no separadores son > 0). -/
+theorem encodeSym_mem {M : Machine} {input : List Symbol} {T : Nat}
+    (s : Symbol) (hs : s ∈ encodeSym M input T) :
+    s = 0 ∨ ∃ lit, litSym lit = s := by
+  simp only [encodeSym, List.mem_flatMap, List.mem_append, List.mem_singleton,
+    List.mem_map] at hs
+  obtain ⟨clause, _hcl, hs⟩ := hs
+  rcases hs with ⟨lit, _hlit, hs⟩ | hs
+  · exact Or.inr ⟨lit, hs⟩
+  · exact Or.inl hs
 
 
 /-- Traza de scanRightMachine desde un cabezal inicial h0: escanea
@@ -583,5 +593,147 @@ theorem checkTransition_decides {q' s' p p' : Nat} {mv : Move} :
     exact hsound.2.2.1
   · intro h
     exact checkTransition_acceptingTrace h
+
+
+/-- La cota de pasos que produce ComputesInSteps.compose,
+    t1 h0 len + 1 + t2 (h1 h0 len) (lb1 h0 len), es PolyTimeBound2
+    si t1, t2 y lb1 lo son: la uniformidad de PolyTimeBound2 en el
+    primer argumento hace innecesario acotar h1, y lb1 alimenta el
+    segundo argumento de t2. Es la pieza que permite colapsar la
+    cota de las 8 familias con los lemas de MachineTimeDefs. -/
+theorem ComputesInSteps.compose_polyTimeBound2 {h1 t1 t2 lb1 : Nat → Nat → Nat}
+    (ht1 : PolyTimeBound2 t1) (ht2 : PolyTimeBound2 t2)
+    (hlb1 : PolyTimeBound2 lb1) :
+    ∃ C k, ∀ h0 len,
+      t1 h0 len + 1 + t2 (h1 h0 len) (lb1 h0 len) ≤ C * (len + 1) ^ k := by
+  obtain ⟨C1, k1, ht1⟩ := ht1
+  obtain ⟨C2, k2, ht2⟩ := ht2
+  obtain ⟨Cb, kb, hlb1⟩ := hlb1
+  refine ⟨C1 + 1 + C2 * (Cb + 1) ^ k2, max k1 (kb * k2), fun h0 len => ?_⟩
+  have hp1 : (len + 1) ^ k1 ≤ (len + 1) ^ (max k1 (kb * k2)) :=
+    Nat.pow_le_pow_right (by omega) (Nat.le_max_left _ _)
+  have hp2 : (len + 1) ^ (kb * k2) ≤ (len + 1) ^ (max k1 (kb * k2)) :=
+    Nat.pow_le_pow_right (by omega) (Nat.le_max_right _ _)
+  have hpow0 : (1 : Nat) ≤ (len + 1) ^ (max k1 (kb * k2)) :=
+    Nat.one_le_pow _ _ (by omega)
+  have hpow : (lb1 h0 len + 1) ^ k2 ≤ (Cb + 1) ^ k2 * (len + 1) ^ (kb * k2) :=
+    pow_le_pow_of_le_add_one (a := lb1 h0 len + 1) (C := Cb) (n := len) (k := kb)
+      (k1 := k2) (by have := hlb1 h0 len; omega)
+  have ht2' : t2 (h1 h0 len) (lb1 h0 len) ≤
+      C2 * ((Cb + 1) ^ k2 * (len + 1) ^ (kb * k2)) :=
+    Nat.le_trans (ht2 (h1 h0 len) (lb1 h0 len))
+      (Nat.mul_le_mul (Nat.le_refl C2) hpow)
+  calc t1 h0 len + 1 + t2 (h1 h0 len) (lb1 h0 len)
+      ≤ C1 * (len + 1) ^ k1 + 1 + C2 * ((Cb + 1) ^ k2 * (len + 1) ^ (kb * k2)) :=
+        Nat.add_le_add (Nat.add_le_add (ht1 h0 len) (Nat.le_refl 1)) ht2'
+    _ ≤ C1 * (len + 1) ^ (max k1 (kb * k2)) + 1 * (len + 1) ^ (max k1 (kb * k2)) +
+        (C2 * (Cb + 1) ^ k2) * (len + 1) ^ (max k1 (kb * k2)) := by
+        apply Nat.add_le_add (Nat.add_le_add ?_ ?_) ?_
+        · exact Nat.mul_le_mul (Nat.le_refl C1) hp1
+        · rw [Nat.one_mul]; exact hpow0
+        · have hrew : C2 * ((Cb + 1) ^ k2 * (len + 1) ^ (kb * k2)) =
+              (C2 * (Cb + 1) ^ k2) * (len + 1) ^ (kb * k2) := by ac_rfl
+          rw [hrew]
+          exact Nat.mul_le_mul (Nat.le_refl _) hp2
+    _ = (C1 + 1 + C2 * (Cb + 1) ^ k2) * (len + 1) ^ (max k1 (kb * k2)) := by
+        simp only [Nat.add_mul]
+
+
+/-- Decodificacion de un simbolo a literal: el inverso parcial de
+    litSym (el 0 es el separador y no decodifica). -/
+def litOfSym (n : Nat) : Option Lit :=
+  if n = 0 then none else some ((n - 1) / 2, (n - 1) % 2 = 1)
+
+theorem litOfSym_litSym (lit : Lit) : litOfSym (litSym lit) = some lit := by
+  obtain ⟨v, b⟩ := lit
+  cases b with
+  | false =>
+    have hne : 2 * v + 0 + 1 ≠ 0 := by omega
+    have e0 : (if (false : Bool) = true then (1 : Nat) else 0) = 0 := rfl
+    simp only [litSym, e0, litOfSym, if_neg hne]
+    have e1 : 2 * v + 0 + 1 - 1 = 2 * v := by omega
+    rw [e1]
+    simp only [Prod.mk.injEq, Option.some.injEq]
+    constructor
+    · exact Nat.mul_div_cancel_left v (by omega)
+    · have h0 : (2 * v) % 2 = 0 := Nat.mul_mod_right 2 v
+      rw [h0]
+      rfl
+  | true =>
+    have hne : 2 * v + 1 + 1 ≠ 0 := by omega
+    simp only [litSym, if_true, litOfSym, if_neg hne]
+    have e1 : 2 * v + 1 + 1 - 1 = 2 * v + 1 := by omega
+    rw [e1]
+    simp only [Prod.mk.injEq, Option.some.injEq]
+    constructor
+    · omega
+    · have h1 : (2 * v + 1) % 2 = 1 := by omega
+      rw [h1]
+      rfl
+
+/-- Decodificar una clausula codificada: filterMap con litOfSym. -/
+def decodeClause (cl : List Symbol) : List Lit := cl.filterMap litOfSym
+
+theorem decodeClause_map_litSym (cl : List Lit) : decodeClause (cl.map litSym) = cl := by
+  induction cl with
+  | nil => rfl
+  | cons a as ih =>
+    simp only [decodeClause, List.map_cons, List.filterMap_cons, litOfSym_litSym]
+    show a :: decodeClause (List.map litSym as) = a :: as
+    rw [ih]
+
+/-- Partir una lista de simbolos en segmentos separados por 0,
+    preservando los segmentos vacios (una clausula vacia es [0]). -/
+def splitZeroAux (cur : List Symbol) : List Symbol → List (List Symbol)
+  | [] => if cur = [] then [] else [cur.reverse]
+  | 0 :: rest => cur.reverse :: splitZeroAux [] rest
+  | s :: rest => splitZeroAux (s :: cur) rest
+
+def splitZero (l : List Symbol) : List (List Symbol) := splitZeroAux [] l
+
+def decodeClauses (l : List Symbol) : List (List Lit) :=
+  (splitZero l).map decodeClause
+
+theorem splitZeroAux_map_litSym_append {xs : List Lit} {cur : List Symbol}
+    {rest : List Symbol} :
+    splitZeroAux cur (xs.map litSym ++ [0] ++ rest) =
+      (cur.reverse ++ xs.map litSym) :: splitZeroAux [] rest := by
+  induction xs generalizing cur with
+  | nil => simp only [List.map_nil, List.nil_append, List.append_nil]; rfl
+  | cons a as ih =>
+    show splitZeroAux (litSym a :: cur) (as.map litSym ++ [0] ++ rest) =
+      (cur.reverse ++ (litSym a :: as.map litSym)) :: splitZeroAux [] rest
+    rw [ih (cur := litSym a :: cur)]
+    congr 1
+    simp [List.reverse_cons, List.append_assoc]
+
+theorem decodeClauses_flatMap {φ : List (List Lit)} :
+    decodeClauses (φ.flatMap (fun cl => cl.map litSym ++ [0])) = φ := by
+  induction φ with
+  | nil => rfl
+  | cons cl rest ih =>
+    rw [List.flatMap_cons]
+    show decodeClauses (cl.map litSym ++ [0] ++
+      rest.flatMap (fun cl => cl.map litSym ++ [0])) = cl :: rest
+    unfold decodeClauses splitZero
+    rw [splitZeroAux_map_litSym_append]
+    simp only [List.reverse_nil, List.nil_append, List.map_cons]
+    rw [decodeClause_map_litSym]
+    exact congrArg (cl :: ·) ih
+
+/-- Puente encodeSym <-> encode: la serializacion es fiel. Decodificar
+    encodeSym con los separadores 0 y litOfSym recupera exactamente
+    encode. Esto (mas litSym_inj) es lo que permite transferir
+    Satisfiable entre la formula y su cadena de simbolos. -/
+theorem decodeClauses_encodeSym {M : Machine} {input : List Symbol} {T : Nat} :
+    decodeClauses (encodeSym M input T) = encode M input T :=
+  decodeClauses_flatMap
+
+/-- Transferencia de Satisfiable: satisfacer encode es equivalente
+    a satisfacer la decodificacion de su serializacion. -/
+theorem satisfiable_encodeSym_iff {M : Machine} {input : List Symbol} {T : Nat} :
+    Satisfiable (decodeClauses (encodeSym M input T)) ↔
+      Satisfiable (encode M input T) := by
+  rw [decodeClauses_encodeSym]
 
 end PvsNP

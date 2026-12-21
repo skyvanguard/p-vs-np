@@ -446,6 +446,35 @@ teoremas nuevos: [propext, Quot.sound] o
 [propext, Classical.choice, Quot.sound]; sin sorry en los archivos
 nuevos; diff de Challenge = 0.
 
+### Ronda 19: algebra PolyTimeBound, puente encodeSym y corolario de pago
+
+1. Algebra de PolyTimeBound (MachineTimeDefs.lean): PolyTimeBoundC
+   (con factor constante C: sin el, PolyTimeBound_add es falsa en
+   n = 0, donde (0 + 1) ^ k = 1) con add, mul, comp, const_mul y
+   mono, mas PolyTimeBound_imp_PolyTimeBoundC y el lema clave
+   pow_le_pow_of_le_add_one. PolyTimeBound2 (uniforme en el primer
+   argumento) con add. ComputesInSteps.compose_polyTimeBound2:
+   la cota compuesta t1 h0 len + 1 + t2 (h1 h0 len) (lb1 h0 len)
+   es PolyTimeBound2 si t1, t2 y lb1 lo son (la uniformidad en
+   h1 hace innecesario acotar h1).
+2. Puente encodeSym <-> encode: encodeSym paso a separadores 0
+   (sin ellos [[a, b]] y [[a], [b]] colapsan). litOfSym es el
+   inverso parcial de litSym (litOfSym_litSym), decodeClauses
+   parte por 0 y decodifica, y decodeClauses_encodeSym prueba la
+   fidelidad; satisfiable_encodeSym_iff transfiere Satisfiable.
+3. Corolario de pago condicional (CookLevinCapstone.lean):
+   EncodeComputesGoal paso a forma universal en Msrc y Tbound;
+   EncodeComputesGoal_imp_reduction: EncodeComputesGoal +
+   NP_Language (via np_language_iff_sat / completitud + sonoridad)
+   + decodeClauses_encodeSym da una reduccion determinista
+   polinomica de L a SAT preservando pertenencia.
+
+Verificacion: lake build EXIT 0 (8729 jobs); #print axioms de los
+teoremas nuevos: [propext, Quot.sound] o
+[propext, Classical.choice, Quot.sound]; sin sorry; diff de
+Challenge = 0. Pendiente: subobjetivos 1-4 del capstone (cota de
+literales, contadores de indices, exactlyOne, filtro hasTransitionB).
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son
