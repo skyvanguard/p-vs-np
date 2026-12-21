@@ -146,9 +146,36 @@ theorem shift_bias {n : ℕ} (L : K →+ ZMod 2) (t : K) (ht : L t = 1)
   apply (div_le_div_iff₀ (sq_pos_of_pos hk) hk).2
   nlinarith [mul_le_mul_of_nonneg_right hu' (le_of_lt hk)]
 
+/-- A finite field of each positive binary degree has a nonzero bit functional. -/
+theorem exists_field_functional (m : ℕ) (hm : m ≠ 0) :
+    ∃ (L : GaloisField 2 m →+ ZMod 2) (t : GaloisField 2 m), L t = 1 := by
+  classical
+  let b := Module.finBasis (ZMod 2) (GaloisField 2 m)
+  let i : Fin (Module.finrank (ZMod 2) (GaloisField 2 m)) :=
+    ⟨0, by rw [GaloisField.finrank 2 hm]; omega⟩
+  refine ⟨(b.coord i).toAddMonoidHom, b i, ?_⟩
+  simp [Module.Basis.coord_apply]
+
+theorem exists_sized_field (x : ℕ) (hx : 1 < x) :
+    ∃ m : ℕ, m ≠ 0 ∧ x ≤ Nat.card (GaloisField 2 m) ∧
+      Nat.card (GaloisField 2 m) < 2 * x ∧
+      ∃ (L : GaloisField 2 m →+ ZMod 2) (t : GaloisField 2 m), L t = 1 := by
+  let m := Nat.clog 2 x
+  have hm : m ≠ 0 := (Nat.clog_pos (by decide) hx).ne'
+  have hc : Nat.card (GaloisField 2 m) = 2 ^ m := GaloisField.card 2 m hm
+  refine ⟨m, hm, ?_, ?_, exists_field_functional m hm⟩
+  · rw [hc]
+    exact Nat.le_pow_clog (by decide) x
+  · rw [hc]
+    have hp : 2 ^ m.pred < x := Nat.pow_pred_clog_lt_self (by decide) hx
+    rw [← Nat.succ_pred_eq_of_pos (Nat.pos_of_ne_zero hm), pow_succ]
+    omega
+
 #print axioms polynomial_sum_bound
 #print axioms character_sum_bound
 #print axioms shift_character_sum
 #print axioms shift_bias
+#print axioms exists_field_functional
+#print axioms exists_sized_field
 
 end FieldBias

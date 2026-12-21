@@ -10,7 +10,7 @@ El lema `shift_bias` formaliza esta desigualdad. `walsh_product` identifica el s
 
 ## Aplicación y límites
 
-Si `q≥4ℓv`, la cota es `1/(4v)`, suficiente para `block_misses` en `BiasEnergy.lean` junto con la hipótesis de densidad de la nota 32. El campo y el funcional se reciben como parámetros. Quedan pendientes su construcción formal para cada potencia de dos y las cotas de uniformidad de la generación. La hipótesis de complejidad de la nota 32 sigue siendo condicional.
+Si `q≥4ℓv`, la cota es `1/(4v)`, suficiente para `block_misses` en `BiasEnergy.lean` junto con la hipótesis de densidad de la nota 32. El campo y el funcional se reciben como parámetros. La nota [35](35-existencia-campo.md) verifica su existencia con el tamaño requerido. La hipótesis de complejidad de la nota 32 sigue siendo condicional.
 
 Desde `formalization/`, ejecutar `lake env lean ../research/FieldBias.lean`. Los resultados principales solo usan los axiomas habituales de Lean indicados por `#print axioms`.
 
