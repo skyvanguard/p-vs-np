@@ -14,6 +14,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [12](12-consultas-y-frontera.md) obtiene una cota de consultas mediante la frontera del conjunto de tablas de circuitos pequeños.
 
+[13](13-paridad-y-generadores.md) identifica un distinguidor lineal para generadores basados en compresión afín.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
@@ -32,6 +34,7 @@ python -B research/mcsp_threshold_check.py
 python -B research/mcsp_padding_check.py
 python -B research/refuter_memorization_check.py
 python -B research/mcsp_boundary_check.py
+python -B research/mcsp_affine_parity_check.py
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdCircuit.lean
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
 ```
