@@ -21,6 +21,8 @@ Use descriptive names and follow the surrounding Spanish prose. Number new notes
 
 Label research claims using the categories in `README.md`, and cite primary sources where available. Record new ideas and their status in `notes/07-registro-de-decisiones.md`. Keep empirical observations distinct from proofs.
 
+For the current handoff, read `notes/10-hoja-de-ruta-verificacion.md` and follow its priorities. Record actual verification results in the decision log.
+
 ## Testing
 
 Run `lake build` after Lean changes. Keep challenge statements and corresponding solutions aligned. For Python changes, run the experiment with a fixed seed and confirm its built-in checks pass. Review generated CSV changes for reproducibility before committing.

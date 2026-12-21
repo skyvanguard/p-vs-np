@@ -62,6 +62,11 @@ salida se conservan (son el control negativo del proyecto).
    Lean 4.37.1 instalado (elan 4.5.0); proyecto `formalization/` compila desde limpio
    y prueba P ⊆ NP por verificadores sin axiomas. Estado: `hecho`.
 
+9. **2026-12-21 — Revisión de continuidad.** `lake build` falló en
+   `SolutionCookLevin.lean:641`. Se identificó que `Decides` y `Subexp`
+   no vinculan el tiempo al decisor y quedan obligaciones de eficiencia en
+   las reducciones. Estado: `pendiente`. Ver `notes/10-hoja-de-ruta-verificacion.md`.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*
