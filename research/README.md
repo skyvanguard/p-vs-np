@@ -18,6 +18,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [14](14-comunicacion-lupanov.md) precisa la comunicación determinista para el corte por mitades mediante síntesis de Lupanov.
 
+[15](15-espacio-sin-limite-tiempo.md) construye un algoritmo de flujo de espacio pequeño con actualización costosa.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
@@ -38,6 +40,7 @@ python -B research/refuter_memorization_check.py
 python -B research/mcsp_boundary_check.py
 python -B research/mcsp_affine_parity_check.py
 python -B research/mcsp_communication_check.py
+python -B research/mcsp_representative_check.py
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdCircuit.lean
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
 ```
