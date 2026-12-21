@@ -134,3 +134,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [50](50-potencias-primas.md) aplica generadores para polinomios sobre campos primos a conteos módulo potencias primas de aridad fija. Ejecutar `python -B research/prime_power_digits_check.py` para comprobar la reducción de dígitos.
 
 [51](51-modulos-compuestos.md) propone la transferencia a módulos compuestos con el preprint TR26-251. La verificación del texto completo queda pendiente. Ejecutar `python -B research/modular_conjunctions_check.py` para comprobar la reducción algebraica.
+
+[52](52-funciones-de-polinomios.md) construye un muestreador para funciones de varios polinomios binarios. Ejecutar `python -B research/joint_polynomial_sampler_check.py`.
