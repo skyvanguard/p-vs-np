@@ -54,6 +54,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [32](32-conteo-local-mcsp.md) elimina la selección aleatoria mediante bloques y conteo local.
 
+[33](33-tiempo-np-mcsp.md) deriva condiciones temporales sobre NP para la construcción local.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
