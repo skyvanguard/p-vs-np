@@ -50,6 +50,10 @@ def small_bias(n, m, a, b):
 
 def sample(n, seed):
     d, m = parameters(n)
+    return sample_with_parameters(n, seed, d, m)
+
+
+def sample_with_parameters(n, seed, d, m):
     if not 0 <= seed < 1 << (2 * d * m):
         raise ValueError("seed out of range")
     mask = (1 << m) - 1
