@@ -240,3 +240,14 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   (2) contadores de indices stateVar/headVar/symVar, (3)
   generacion de exactlyOne, (4) filtro hasTransitionB, (5)
   composicion de las 8 familias.
+
+## Actualizacion ronda 20
+
+- Trabajo actual: CookLevinLiteralBound.lean (nuevo). Subobjetivo
+  1 del capstone cerrado: encodeSym_length_le_poly.
+- Resultados verificados: lake build EXIT 0 (8730 jobs); axiomas
+  [propext, Quot.sound]; sin sorry; enunciados de Challenge
+  intactos.
+- Bloqueos: ninguno de build. Proximos pasos: (2) contadores de
+  indices stateVar/headVar/symVar como maquinas, (3) generacion
+  de exactlyOne, (4) filtro hasTransitionB.

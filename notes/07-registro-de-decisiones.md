@@ -240,6 +240,16 @@ salida se conservan (son el control negativo del proyecto).
     polinomica NP -> SAT). Axiomas estandar, sin sorryAx; lake
     build EXIT 0 (8729 jobs). Estado: en curso.
 
+29. **2026-12-21 — Cota polinomica de literales totales (ronda 20,
+    subobjetivo 1 del capstone).** Nuevo CookLevinLiteralBound.lean:
+    totalLiterals por familia y encode_totalLiterals_le;
+    encodeSym_length_le_poly: si T <= (n + 1) ^ k, la longitud de
+    encodeSym es <= C * (n + 1) ^ (3 * (k + 1)) con C explicita en
+    los tamanos de M. Axiomas [propext, Quot.sound], sin sorryAx;
+    lake build EXIT 0 (8730 jobs). Pendiente: contadores de
+    indices, generacion de exactlyOne, filtro hasTransitionB.
+    Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

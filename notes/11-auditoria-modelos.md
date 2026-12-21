@@ -475,6 +475,25 @@ teoremas nuevos: [propext, Quot.sound] o
 Challenge = 0. Pendiente: subobjetivos 1-4 del capstone (cota de
 literales, contadores de indices, exactlyOne, filtro hasTransitionB).
 
+### Ronda 20: cota polinomica de literales totales (subobjetivo 1)
+
+Nuevo CookLevinLiteralBound.lean: totalLiterals (suma de
+longitudes de clausulas) acotada por familia
+(stateClauses/headClauses/symClauses via exactlyOne_totalLiterals_le,
+initial/accept/transition/frame/headContinuity via longitud de
+clausula <= 1/1/6/5/2 por las cotas de longitud ya probadas) y
+encode_totalLiterals_le global. encodeSym_length_eq descompone
+encodeSym_length en totalLiterals + numero de clausulas, y
+encodeSym_length_le_poly colapsa todo a
+C * (input.length + 1) ^ (3 * (k + 1)) con T <= (input.length + 1) ^ k
+y C explicita en los tamanos de M. Cierra el subobjetivo 1 del
+capstone (la longitud de encodeSym es polinomica).
+
+Verificacion: lake build EXIT 0 (8730 jobs); #print axioms de
+exactlyOne_totalLiterals_le, encode_totalLiterals_le y
+encodeSym_length_le_poly: [propext, Quot.sound]; sin sorry;
+diff de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son
