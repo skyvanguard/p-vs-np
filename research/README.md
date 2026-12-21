@@ -122,3 +122,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [44](44-consultas-adaptativas-y-sat.md) trata consultas adaptativas por salida y aplica la cota a una familia de instancias SAT.
 
 [45](45-muestreo-simetrico-uniforme.md) combina generadores de correlación con muestreo uniforme para una clase de circuitos simétricos. La deducción usa dos teoremas externos y deja abierta la extensión a `ACC⁰`.
+
+[46](46-muestreo-con-pocas-puertas.md) extiende el muestreo a puertas simétricas y umbral intercaladas bajo un presupuesto de puertas. `python -B research/nw_gate_budget_check.py` comprueba ejemplos de las desigualdades de exponentes.
