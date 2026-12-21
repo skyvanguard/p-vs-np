@@ -45,6 +45,11 @@ if __name__ == "__main__":
                 table = affine_table(n, k, rng)
                 assert algebraic_degree(table, n) <= k
                 assert sum(table) % 2 == 0
+                assert sum(table[:1 << (k + 1)]) % 2 == 0
+                # Every aligned (k+1)-dimensional coordinate subcube.
+                width = 1 << (k + 1)
+                assert all(sum(table[i:i + width]) % 2 == 0
+                           for i in range(0, 1 << n, width))
                 checks += 1
         and_table = [int(x == (1 << n) - 1) for x in range(1 << n)]
         assert algebraic_degree(and_table, n) == n
