@@ -86,7 +86,7 @@ theorem few_misses (bad : Finset X) (f g : X → ℝ) (α β : ℝ)
           rw [hbad x hx, neg_sq]]
         simp
       _ ≤ ∑ x, (g x)^2 := by
-        exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _) 
+        exact Finset.sum_le_sum_of_subset_of_nonneg (Finset.subset_univ _)
           (fun x _ _ => sq_nonneg _)
   have hc : (bad.card : ℝ) * α^2 ≤ β^2 * ((Fintype.card X : ℝ) * α * (1 - α)) :=
     hb.trans (hg.trans (mul_le_mul_of_nonneg_left hf (sq_nonneg _)))
