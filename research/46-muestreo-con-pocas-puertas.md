@@ -26,4 +26,4 @@ Si un circuito acepta al menos `2/3` de las asignaciones uniformes, alguna salid
 
 La cota `η < 0.1245` proviene de `2δ < 1` y `η < 0.249δ`. Mejorarla requiere otra relación entre longitud de semilla, tamaño y presupuesto de puertas. El script `python -B research/nw_gate_budget_check.py` ilustra las desigualdades con aritmética racional. No verifica la dureza de `H` ni el teorema de magnificación.
 
-Fuentes primarias — [Servedio y Tan, teoremas 4 y 11](https://arxiv.org/abs/1803.04553) y [Santhanam, definición 18 y teorema 21](https://doi.org/10.4230/LIPIcs.CCC.2023.35). [Kumar, ITCS 2025](https://doi.org/10.4230/LIPIcs.ITCS.2025.68) mejora cotas de correlación para una puerta superior. Su adaptación a puertas intercaladas requiere verificar las hipótesis específicas antes de atribuirle una mejora de este resultado.
+Fuentes primarias — [Servedio y Tan, teoremas 4 y 11](https://arxiv.org/abs/1803.04553) y [Santhanam, definición 18 y teorema 21](https://doi.org/10.4230/LIPIcs.CCC.2023.35). La nota [47](47-presupuestos-kumar.md) aplica las cotas posteriores de Kumar a familias separadas de puertas.
