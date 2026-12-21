@@ -67,6 +67,141 @@ salida se conservan (son el control negativo del proyecto).
    no vinculan el tiempo al decisor y quedan obligaciones de eficiencia en
    las reducciones. Estado: `pendiente`. Ver `notes/10-hoja-de-ruta-verificacion.md`.
 
+10. **2026-12-21 — Verificación (rama `agent/verificacion-hoja-de-ruta`).**
+    `lake build` restaurado: el primer término de `exactlyOne` es una lista
+    singleton, no un `map` desnudo. Auditoría de modelos en
+    `notes/11-auditoria-modelos.md`: la ETH abstracta es refutable tal como
+    estaba formalizada (`not_ETH_abstract`: `τ ≡ 1` con un decisor clásico);
+    se añadió `MachineTimeDefs` (`InP`/`InNP_machine`/`DecidesCNF_inTime`,
+    tiempos = pasos `Step`) y `ETH_machine` con su implicación a no-polino-
+    mico. Eficiencia: cotas de las 5 familias restantes de `encode` y
+    `encode_length_le`; CLIQUE con representación finita explícita
+    (`CliqueEfficiency`: `|vertices| = 3m`, `|edges| ≤ (3m)²`). Pendiente:
+    colapsar `encode_length_le` a una única potencia en `n` y tiempo de
+    construcción de `encode`. Verificación: `lake build` EXIT 0, axiomas
+    estándar. No decide P vs NP ni la ETH matemática. Estado: `en curso`.
+
+11. **2026-12-21 — Colapso polinómico de `encode` (ronda 2).** En
+    `CookLevinEfficiency.lean`: `encode_length_le_pow` (si `T ≤ (n+1)^k`,
+    longitud de `encode` ≤ `C * ((n+1)^(k+1))^3` con `C` explícita en
+    los tamaños de la máquina), `encode_length_le_poly` (forma `∃ C K`)
+    y corolario para `NP_Language`. Axiomas: solo `[propext, Quot.sound]`;
+    `lake build` EXIT 0 (8725 jobs). Pendiente: tiempo polinómico de
+    construcción de `encode` (hoy solo tamaño). Estado: `en curso`.
+
+12. **2026-12-21 — Modelo de trabajo de `exactlyOne` (ronda 3).** En
+    `CookLevinWork.lean`: coste estructural definido por las operaciones
+    de lista (`flatMapWork`/`exactlyOneWork`), cotas de las 3 familias de
+    `exactlyOne` y `exactlyOneFamiliesWork_le_pow` (trabajo ≤ `C * ((n+1)^(k+1))^3`); más `symVar_lt`.
+    Axiomas: solo `[propext, Quot.sound]`; `lake build` EXIT 0 (8726 jobs).
+    Pendiente: trabajo de las 5 familias restantes y simulación por máquina.
+    Estado: `en curso`.
+
+13. **2026-12-21 — Trabajo de las 5 familias restantes (ronda 4).** En
+    `CookLevinWork.lean`: `initialClausesWork_le`, `transitionMainWork_le`
+    (absorciones 8…256 → 1024; `Tm` explícito para `hasTransitionB`),
+    `frameClausesWork_le` (224), `headContinuityClausesWork_le` (512),
+    `encodeWork_le` (forma suma) y `encodeWork_le_pow` (colapso a
+    `C * ((n+1)^(k+1))^3`). Axiomas: solo `[propext, Quot.sound]`;
+    `lake build` EXIT 0 (8726 jobs). Pendiente: simulación por máquina
+    del modelo de trabajo. Estado: `en curso`.
+
+14. **2026-12-21 — Primer lema de simulación por máquina (ronda 5).** En
+    `CookLevinSimulation.lean`: `scanRightMachine` (determinista y
+    válida), traza explícita `scanTrace`, `scanRight_acceptingTrace`
+    (`input.length + 1` pasos) y `scanSteps_le_flatMapWork` (enlace
+    con el modelo de trabajo). Axiomas estándar, sin `sorryAx`;
+    `lake build` EXIT 0 (8727 jobs). Pendiente: primitivos de
+    escritura, contadores de índices y `hasTransitionB` para simular
+    `encode` completo. Estado: `en curso`.
+
+15. **2026-12-21 — Primitivo append y contador unario (ronda 6).** En
+    `CookLevinSimulation.lean`: `appendMachine`/`append_acceptingTrace`
+    (escribir un símbolo al final en `input.length + 1` pasos) y
+    corolario de incremento unario (`increment_acceptingTrace`,
+    `increment_final_config`). Axiomas estándar, sin `sorryAx`;
+    `lake build` EXIT 0 (8727 jobs). Pendiente: contadores de índices
+    y `hasTransitionB` para simular `encode` completo. Estado:
+    `en curso`.
+
+16. **2026-12-21 — Primitivo mark (ronda 7).** En
+    `CookLevinSimulation.lean`: `markMachine`/`mark_acceptingTrace`
+    (marcar celdas `1` como `2` en `k + 1` pasos) y lemas de cinta
+    sobre `List.replicate`. Axiomas estándar, sin `sorryAx`;
+    `lake build` EXIT 0 (8727 jobs). Pendiente: retorno con
+    desmarcado y `hasTransitionB`. Estado: `en curso`.
+
+17. **2026-12-21 — Incremento con retorno (ronda 8).** En
+    `CookLevinSimulation.lean`: `incrementReturnMachine` /
+    `incrementReturn_acceptingTrace` (`2k + 2` pasos, cabezal de
+    vuelta en `0`) e `incrementReturn_final_config`. Axiomas
+    estándar, sin `sorryAx`; `lake build` EXIT 0 (8727 jobs).
+    Pendiente: simulación de `hasTransitionB`. Estado: `en curso`.
+
+18. **2026-12-21 — Verificador de una entrada de transición (ronda 9).**
+    En `CookLevinSimulation.lean`: `checkTransitionMachine` /
+    `checkTransition_acceptingTrace` (4 pasos) y
+    `hasTransitionB_of_mem`. Axiomas estándar, sin `sorryAx`;
+    `lake build` EXIT 0 (8727 jobs). Pendiente: sonoridad del
+    verificador y composición de primitivos en una máquina que
+    calcule `encode`. Estado: `en curso`.
+
+19. **2026-12-21 — Sonoridad del verificador (ronda 10).** En
+    `CookLevinSimulation.lean`: `checkTransition_sound` (toda traza
+    aceptante de longitud `4` fuerza las cuatro lecturas) con los
+    lemas `tapeAt_updateTape_tapeAt` y
+    `checkTransitionMachine_trans_snd`. Axiomas `[propext,
+    Quot.sound]`; `lake build` EXIT 0 (8727 jobs). Pendiente:
+    composición de primitivos en una máquina que calcule `encode`.
+    Estado: `en curso`.
+
+20. **2026-12-21 — Composición de máquinas (ronda 11).** En
+    `CookLevinSimulation.lean`: `composeMachine` /
+    `composeMachine_acceptingTrace` (secuenciar trazas aceptantes
+    con un paso de handoff, `T1 + 1 + T2` pasos). Axiomas
+    estándar, sin `sorryAx`; `lake build` EXIT 0 (8727 jobs).
+    Pendiente: construir una máquina que calcule `encode` a partir
+    de los primitivos. Estado: `en curso`.
+
+21. **2026-12-21 — Primera composición de primitivos (ronda 12).**
+    En `CookLevinSimulation.lean`:
+    `incrementThenAppend_acceptingTrace` (`3k + 5` pasos) e
+    `incrementThenAppend_final_config`. Axiomas estándar, sin
+    `sorryAx`; `lake build` EXIT 0 (8727 jobs). Pendiente: máquina
+    que calcule `encode` completo. Estado: `en curso`.
+
+22. **2026-12-21 — Anexar desde un cabezal arbitrario y doblado
+    (ronda 13).** En `CookLevinSimulation.lean`:
+    `appendFrom_trace_components` y `appendTwice_acceptingTrace`.
+    Axiomas estándar, sin `sorryAx`; `lake build` EXIT 0 (8727
+    jobs). Pendiente: iteración general de `composeMachine` y la
+    máquina que calcule `encode` completo. Estado: `en curso`.
+
+23. **2026-12-21 — Iteración general de `composeMachine` (ronda
+    14).** En `CookLevinSimulation.lean`: `appendManyMachine` /
+    `appendMany_acceptingTrace` (anexar `c` veces por inducción;
+    `appendManySteps`, `appendManyFinalHead`). Axiomas estándar,
+    sin `sorryAx`; `lake build` EXIT 0 (8727 jobs). Pendiente: la
+    máquina que calcule `encode` completo (contadores de índices
+    y escritura de cláusulas). Estado: `en curso`.
+
+24. **2026-12-21 — Primitiva de escritura de listas (ronda 15).**
+    En `CookLevinSimulation.lean`: `writeListMachine` /
+    `writeListMachine_acceptingTrace` (escribir una lista sobre
+    cinta en blanco en `xs.length + 1` pasos). Axiomas estándar,
+    sin `sorryAx`; `lake build` EXIT 0 (8727 jobs). Pendiente: la
+    máquina que calcule `encode` completo. Estado: `en curso`.
+
+25. **2026-12-21 — Escritura sobre cinta arbitraria y composicion
+    de escrituras (ronda 16).** En CookLevinSimulation.lean:
+    writeListTraceOn / writeListOn_acceptingTrace (escribir una
+    lista desde cualquier cinta inicial y cabezal) y
+    writeListConcat_acceptingTrace / writeListConcat_final_config
+    (composicion de dos escrituras: cinta final xs ++ ys ++ [0]).
+    Axiomas estandar, sin sorryAx; lake build EXIT 0 (8727
+    jobs). Pendiente: contadores de indices y hasTransitionB para
+    la maquina que calcule encode completo. Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

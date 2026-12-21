@@ -74,7 +74,56 @@ theorem eth_imp_no_polyTime (h : ETH) :
   rintro ⟨M, τ, hdec, hpoly⟩
   exact h M τ hdec (polyTime_imp_subexp hpoly)
 
+/-- La función constante `1` es subexponencial según `Subexp`:
+    `log 1 = 0`. Esto no dice nada sobre ningún algoritmo. -/
+theorem subexp_const_one : Subexp (fun _ => 1) := by
+  have hfun : (fun n : Nat => Real.log (((fun _ : Nat => 1) n : Nat) : ℝ) /
+        ((n : ℝ) + 1)) = fun _ : Nat => 0 := by
+    funext n; simp
+  show Tendsto _ atTop (𝓝 0)
+  rw [hfun]
+  exact tendsto_const_nhds
+
+/-- En lógica clásica existe un decisor booleano de satisfacibilidad
+    (por `Classical`): decide correctamente, pero su coste de
+    ejecución no está modelado en ningún sitio. -/
+theorem exists_classical_decider : ∃ M : List (List Lit) → Bool, Decides M := by
+  classical
+  refine ⟨fun φ => if Satisfiable φ then true else false, ?_⟩
+  intro φ
+  constructor <;> intro h <;> simp [h]
+
+/-- La ETH abstracta (`EthDefs.ETH`) es falsa *tal como está
+    formalizada*: `τ` es una función libre, así que cualquier
+    decisor emparejado con `τ ≡ 1` satisface `Decides` y `Subexp`
+    a la vez. Esto refuta la formalización abstracta, no la ETH
+    matemática: en la versión ligada a la máquina
+    (`ETH_machine`), `Tbound` es el tiempo real de trazas y este
+    argumento no aplica. Ver `notes/11-auditoria-modelos.md`. -/
+theorem not_ETH_abstract : ¬ ETH := by
+  rintro h
+  obtain ⟨M, hM⟩ := exists_classical_decider
+  exact h M (fun _ => 1) hM subexp_const_one
+
+theorem eth_machine_iff_not_ethFalse_machine : ETH_machine ↔ ¬ ETHFalse_machine := by
+  constructor
+  · intro h ⟨M, enc, Tbound, hdec, hsub⟩
+    exact h M enc Tbound hdec hsub
+  · intro h M enc Tbound hdec hsub
+    exact h ⟨M, enc, Tbound, hdec, hsub⟩
+
+/-- La ETH ligada a la máquina implica que no hay decisor de CNF
+    en tiempo polinómico (medido en pasos). Como en el caso
+    abstracto, esto es una implicación lógica: no prueba la ETH
+    ni su refutación. -/
+theorem eth_machine_imp_no_polyTime (h : ETH_machine) :
+    ¬ ∃ M enc Tbound, DecidesCNF_inTime M enc Tbound ∧ PolyTime Tbound := by
+  rintro ⟨M, enc, Tbound, hdec, hpoly⟩
+  exact h M enc Tbound hdec (polyTime_imp_subexp hpoly)
+
 #print axioms eth_imp_no_polyTime
 #print axioms polyTime_imp_subexp
+#print axioms not_ETH_abstract
+#print axioms eth_machine_imp_no_polyTime
 
 end PvsNP

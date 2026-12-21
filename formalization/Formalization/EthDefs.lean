@@ -13,6 +13,8 @@ import Mathlib
 
 import Formalization.SolutionSat3Sat
 
+import Formalization.MachineTimeDefs
+
 open Filter Asymptotics Real Topology
 
 namespace PvsNP
@@ -35,5 +37,20 @@ def ETH : Prop := ∀ M τ, Decides M → ¬ Subexp τ
 /-- Lo que afirmaron OpenAI (25-oct-2026) y Claude/Anthropic
     (27-oct-2026): existe un decider subexponencial. -/
 def ETHFalse : Prop := ∃ M τ, Decides M ∧ Subexp τ
+
+/-- ETH reformulada con el tiempo ligado a la máquina (ver
+    `MachineTimeDefs`): `Tbound` no es una función libre, es la cota
+    de pasos de trazas aceptantes para el decisor `(M, enc)`, medida
+    en la longitud de la codificación `enc φ`. La versión abstracta
+    `ETH` anterior es refutable por ese desacoplamiento
+    (`SolutionEth.not_ETH_abstract`); esta no lo es por construcción,
+    porque `Subexp Tbound` ahora habla del tiempo real de la máquina. -/
+def ETH_machine : Prop :=
+  ∀ M enc Tbound, DecidesCNF_inTime M enc Tbound → ¬ Subexp Tbound
+
+/-- La refutación de la ETH reformulada: un decisor de CNF con
+    tiempo subexponencial medido en pasos. -/
+def ETHFalse_machine : Prop :=
+  ∃ M enc Tbound, DecidesCNF_inTime M enc Tbound ∧ Subexp Tbound
 
 end PvsNP

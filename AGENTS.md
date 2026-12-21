@@ -30,3 +30,15 @@ Run `lake build` after Lean changes. Keep challenge statements and corresponding
 ## Commits and Pull Requests
 
 The existing commit uses a Conventional Commits-style prefix, `chore:`. Use a short descriptive subject, such as `docs: clarify SAT experiment`. In pull requests, summarize the change, list verification commands and results, and link relevant notes or issues. Explain any changed research claims or generated data.
+
+## Checkpoint discipline (never leave verified work uncommitted)
+
+Commit and push on every green round. The moment `lake build` returns
+EXIT 0 — the same point you already record in
+`notes/07-registro-de-decisiones.md` — run `git add -A`, commit with a
+Conventional Commits subject naming the round (e.g.
+`feat: cook-levin round 16 — compose primitives into encode machine`),
+and push the branch (first push: `git push -u origin HEAD`). Verified
+proof work must never live only in the working tree: a reboot or an
+overwritten file would lose it. If a round ends without EXIT 0, still
+commit a WIP checkpoint before ending the turn.
