@@ -66,4 +66,55 @@ theorem uniform_bound (B : J → Finset I) (R : O → Finset I)
     _ ≤ ∑ _o : O, t := Finset.sum_le_sum (fun o _ => arity o)
     _ = Fintype.card O * t := by simp
 
+theorem randomized_bound {K : Type*} [Fintype K]
+    (B : J → Finset I) (R : K → O → Finset I) (D : K → J → Finset O)
+    (good : K → J → Prop) [DecidableRel good] (d a : ℕ)
+    (disj : Pairwise (fun j k => Disjoint (B j) (B k)))
+    (hit : ∀ r j o, o ∈ D r j → ∃ i, i ∈ B j ∧ i ∈ R r o)
+    (lower : ∀ r j, good r j → d ≤ (D r j).card)
+    (success : ∀ j, a ≤ ((Finset.univ : Finset K).filter (fun r => good r j)).card) :
+    Fintype.card J * a * d ≤ ∑ r : K, ∑ o : O, (R r o).card := by
+  classical
+  have one (r : K) :
+      ((Finset.univ : Finset J).filter (fun j => good r j)).card * d ≤
+        ∑ o : O, (R r o).card := by
+    have h := distance_bound (fun j : {j : J // good r j} => B j.val) (R r)
+      (fun j : {j : J // good r j} => D r j.val) d
+      (fun j k hn => disj (fun he => hn (Subtype.ext he)))
+      (fun j o ho => hit r j.val o ho) (fun j => lower r j.val j.property)
+    simpa [Fintype.card_subtype] using h
+  have count :
+      (∑ r : K, ((Finset.univ : Finset J).filter (fun j => good r j)).card) =
+        ∑ j : J, ((Finset.univ : Finset K).filter (fun r => good r j)).card := by
+    simp_rw [Finset.card_filter]
+    rw [Finset.sum_comm]
+  calc
+    Fintype.card J * a * d = (∑ _j : J, a) * d := by simp
+    _ ≤ (∑ j : J, ((Finset.univ : Finset K).filter (fun r => good r j)).card) * d :=
+      Nat.mul_le_mul_right d (Finset.sum_le_sum (fun j _ => success j))
+    _ = ∑ r : K, ((Finset.univ : Finset J).filter (fun j => good r j)).card * d := by
+      rw [← count, Finset.sum_mul]
+    _ ≤ ∑ r : K, ∑ o : O, (R r o).card := Finset.sum_le_sum (fun r _ => one r)
+
+theorem two_sided_bound {K : Type*} [Fintype K] [DecidableEq K]
+    (B : J → Finset I) (R : K → O → Finset I) (D : K → J → Finset O)
+    (P : Finset K) (Q : J → Finset K) (d p q : ℕ)
+    (disj : Pairwise (fun j k => Disjoint (B j) (B k)))
+    (hit : ∀ r j o, o ∈ D r j → ∃ i, i ∈ B j ∧ i ∈ R r o)
+    (lower : ∀ r j, r ∈ P → r ∈ Q j → d ≤ (D r j).card)
+    (positive : p ≤ P.card) (negative : ∀ j, q ≤ (Q j).card) :
+    Fintype.card J * (p + q - Fintype.card K) * d ≤ ∑ r : K, ∑ o : O, (R r o).card := by
+  classical
+  apply randomized_bound B R D (fun r j => r ∈ P ∧ r ∈ Q j) d
+    (p + q - Fintype.card K) disj hit (fun r j h => lower r j h.1 h.2)
+  intro j
+  have h := Finset.card_union_add_card_inter P (Q j)
+  have hu : (P ∪ Q j).card ≤ Fintype.card K := Finset.card_le_univ _
+  have he : (Finset.univ.filter (fun r => r ∈ P ∧ r ∈ Q j)) = P ∩ Q j := by
+    ext r
+    simp
+  rw [he]
+  have hq := negative j
+  omega
+
 end LocalReductionBound
