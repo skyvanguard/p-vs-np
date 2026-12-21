@@ -117,4 +117,99 @@ theorem two_sided_bound {K : Type*} [Fintype K] [DecidableEq K]
   have hq := negative j
   omega
 
+inductive QueryTree (α : Type*) where
+  | leaf : Bool → QueryTree α
+  | ask : α → (Bool → QueryTree α) → QueryTree α
+
+namespace QueryTree
+
+def eval : QueryTree I → (I → Bool) → Bool
+  | .leaf b, _ => b
+  | .ask i next, x => eval (next (x i)) x
+
+def queries [DecidableEq I] : QueryTree I → (I → Bool) → Finset I
+  | .leaf _, _ => ∅
+  | .ask i next, x => insert i (queries (next (x i)) x)
+
+def depth : QueryTree I → ℕ
+  | .leaf _ => 0
+  | .ask _ next => 1 + max (depth (next false)) (depth (next true))
+
+omit [Fintype I] in
+theorem agrees [DecidableEq I] (tree : QueryTree I) (x y : I → Bool)
+    (h : ∀ i ∈ tree.queries x, x i = y i) : tree.eval x = tree.eval y := by
+  induction tree with
+  | leaf b => rfl
+  | ask i next ih =>
+    have hi : x i = y i := h i (by simp [queries])
+    simp only [eval, ← hi]
+    apply ih (x i)
+    intro j hj
+    exact h j (by simp [queries, hj])
+
+omit [Fintype I] in
+theorem query_card [DecidableEq I] (tree : QueryTree I) (x : I → Bool) :
+    (tree.queries x).card ≤ tree.depth := by
+  induction tree with
+  | leaf b => simp [queries, depth]
+  | ask i next ih =>
+    have h : (next (x i)).depth ≤ max (next false).depth (next true).depth := by
+      cases x i <;> simp
+    simpa only [queries, depth] using
+      (le_trans (Finset.card_insert_le i ((next (x i)).queries x))
+        (show ((next (x i)).queries x).card + 1 ≤
+          1 + max (next false).depth (next true).depth by
+            have := ih (x i)
+            omega))
+
+end QueryTree
+
+omit [Fintype I] [Fintype O] in
+theorem query_hit [DecidableEq I] (tree : QueryTree I) (x : I → Bool) (b : Finset I)
+    (changed : tree.eval x ≠ tree.eval (flip x b)) :
+    ∃ i, i ∈ b ∧ i ∈ tree.queries x := by
+  classical
+  by_contra hn
+  apply changed
+  apply QueryTree.agrees
+  intro i hi
+  have hib : i ∉ b := fun hb => hn ⟨i, hb, hi⟩
+  simp [flip, hib]
+
+theorem adaptive_bound [DecidableEq I] [DecidableEq O]
+    (trees : O → QueryTree I) (x : I → Bool) (B : J → Finset I) (d t : ℕ)
+    (disj : Pairwise (fun j k => Disjoint (B j) (B k)))
+    (depth : ∀ o, (trees o).depth ≤ t)
+    (lower : ∀ j, d ≤ ((Finset.univ : Finset O).filter
+      (fun o => (trees o).eval x ≠ (trees o).eval (flip x (B j)))).card) :
+    Fintype.card J * d ≤ Fintype.card O * t := by
+  classical
+  exact uniform_bound B (fun o => (trees o).queries x)
+    (fun j => Finset.univ.filter
+      (fun o => (trees o).eval x ≠ (trees o).eval (flip x (B j)))) d t disj
+    (fun j o ho => query_hit (trees o) x (B j) (Finset.mem_filter.mp ho).2)
+    lower (fun o => le_trans ((trees o).query_card x) (depth o))
+
+def SwitchSat (z : I → Bool) : Prop :=
+  ∃ y : I → Bool, ∀ i, y i = true ∧
+    (y i = false ∨ (if z i then y i else !(y i)) = true)
+
+omit [Fintype I] in
+theorem switch_sat_iff (z : I → Bool) : SwitchSat z ↔ ∀ i, z i = true := by
+  constructor
+  · rintro ⟨y, hy⟩ i
+    obtain ⟨h1, h2⟩ := hy i
+    cases hz : z i <;> simp_all
+  · intro hz
+    refine ⟨fun _ => true, ?_⟩
+    intro i
+    simp [hz i]
+
+omit [Fintype I] in
+theorem switch_sat_flip [DecidableEq I] (i : I) :
+    ¬ SwitchSat (flip (fun _ : I => true) {i}) := by
+  intro h
+  have := (switch_sat_iff _).mp h i
+  simp [flip] at this
+
 end LocalReductionBound

@@ -118,3 +118,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [42](42-reducciones-locales-y-distancia.md) limita reducciones a la promesa aproximada mediante bloques sensibles disjuntos y dependencias de salida. Su prueba está en `LocalReductionBound.lean`.
 
 [43](43-reducciones-aleatorias-locales.md) extiende la cota a reducciones aleatorizadas con error en ambos lados y semillas compartidas.
+
+[44](44-consultas-adaptativas-y-sat.md) trata consultas adaptativas por salida y aplica la cota a una familia de instancias SAT.
