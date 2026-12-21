@@ -40,6 +40,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [25](25-mcsp-aproximado-uniforme.md) deriva un criterio de separación mediante MCSP aproximado y circuitos uniformes casi lineales.
 
+[26](26-entradas-esenciales-mcsp.md) da una cota incondicional de entradas necesarias para esa promesa.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
@@ -68,6 +70,7 @@ python -B research/mcsp_product_check.py
 python -B research/mcsp_combination_check.py
 python -B research/mcsp_adaptive_parity_check.py
 python -B research/mcsp_sampling_check.py
+python -B research/mcsp_essential_check.py
 python -B research/head_distance_check.py
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdCircuit.lean
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
