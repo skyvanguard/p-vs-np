@@ -16,11 +16,19 @@ El modelo permite consultas adaptativas representadas como un circuito acíclico
 4. Para q,r polinómicos en n', n'≥n y β>α, esta última cantidad es menor o igual que s₂(n') para n suficientemente grande. La exponencial de tasa β domina el factor polinómico multiplicado por 2^{αn'}.
 5. La entrada h es negativa para el primer umbral y la salida g es positiva para el segundo. Se contradice la preservación de respuestas.
 
+El mismo argumento da una condición cuantitativa. Para cualquier reducción de este tipo que sí preserve todas las respuestas, se necesita
+
+`q + r(2s₁ + 1) > s₂`.
+
+De lo contrario, la función intermedia del paso 2 produciría un falso positivo. Por ejemplo, con n=n'=100, s₁=1024, s₂=1048576 y q=0, se necesitan al menos 512 consultas. La cota es necesaria, sin garantizar que una transformación con ese número de consultas funcione.
+
 ## Consecuencia para la investigación
 
 El argumento descarta esta clase de transferencias locales, incluidas la repetición, el relleno con ceros y combinaciones mediante circuitos pequeños de varias consultas a f. No descarta reducciones que inspeccionen globalmente la tabla en tiempo polinómico en su longitud N=2^n. Ese tiempo puede ser exponencial en n y no corresponde a un circuito de consulta de tamaño polinómico en n.
 
 Tampoco descarta una transformación que use muchas consultas o puertas ordinarias. Esas opciones necesitan un análisis nuevo de longitud y del tiempo de simulación para conservar los exponentes de la investigación 06.
+
+Si n'=n, una transformación biyectiva entre todas las tablas tampoco puede preservar ambos umbrales cuando el conjunto positivo crece estrictamente. Una biyección que preserve la pertenencia en ambos sentidos exigiría igual cardinalidad de los conjuntos positivos. El paso 2 demuestra que son distintos cuando s₂ ≥ 2s₁+1 y existe una función de complejidad mayor que s₁.
 
 ## Comprobación finita
 

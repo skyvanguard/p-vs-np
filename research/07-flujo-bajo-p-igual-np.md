@@ -12,7 +12,7 @@ Bajo P=NP, existe un algoritmo determinista que lee la tabla una sola vez, usand
 2. Una entrada individual se resume con el circuito constante correspondiente. Cuando dos bloques adyacentes del mismo tamaño están completos, intentar fusionarlos en un solo circuito de tamaño ≤s.
 3. Dados los resúmenes C₀ y C₁ y los límites de los intervalos, buscar un circuito C de tamaño ≤s que coincida con C₀ en el primer intervalo y con C₁ en el segundo. La pregunta de existencia, incluso fijando un prefijo de la descripción de C, está en Σ₂^P. Se adivina C y se cuantifica sobre entradas de ℓ bits para verificar la coincidencia. Se usa s en representación unaria o se reserva espacio explícito polinómico en s.
 4. Si P=NP, entonces Σ₂^P=P. Un decisor polinómico permite recuperar el circuito bit a bit mediante consultas de prefijo. Si no existe, rechazar. Si existe, guardar el resumen nuevo y descartar los anteriores.
-5. Al terminar, aceptar si se obtuvo un resumen del bloque completo.
+5. Al terminar, aceptar si se obtuvo un resumen del bloque completo. Para la versión de búsqueda, emitir también la descripción del resumen final.
 
 **Corrección.** Por inducción, cada resumen coincide con todos los bits del bloque que representa. Si hay un circuito global válido, este sirve de candidato para cada fusión, cualquiera que sea la elección previa de resúmenes. Si una fusión falla, no existe circuito global válido. El resumen final, cuando existe, computa toda la tabla.
 
@@ -30,4 +30,4 @@ El script prueba todas las tablas de tres variables para límites de cero a tres
 
 Comparar la construcción con la definición publicada de actualización, uniformidad, entrada y familia de umbrales. Para obtener P ≠ NP mediante magnificación habría que demostrar la cota inferior correspondiente para algún umbral admisible. La construcción anterior solo explica por qué P=NP daría un algoritmo eficiente en este modelo.
 
-Fuentes: McKay, Murray y Williams, *Weak Streaming Lower Bounds for Compression Imply Strong Lower Bounds for Circuit Size* (STOC 2019), citados y discutidos en [Modanese](https://arxiv.org/abs/2007.12048). Véase también [Cheraghchi et al.](https://doi.org/10.4230/LIPIcs.STACS.2021.23).
+Fuentes: McKay, Murray y Williams, [*Weak Lower Bounds on Resource-Bounded Compression Imply Strong Separations of Complexity Classes*](https://people.csail.mit.edu/rrw/MCSP-MKTP-stoc19.pdf), teoremas 1.2 y 1.3. El teorema 1.3 usa la versión de búsqueda y un oráculo A de PH. La construcción anterior cubre el caso sin oráculo. Véase también [Modanese](https://arxiv.org/abs/2007.12048) y [Cheraghchi et al.](https://doi.org/10.4230/LIPIcs.STACS.2021.23).

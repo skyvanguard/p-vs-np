@@ -6,6 +6,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [06](06-una-cinta-y-umbrales.md) compara la brecha de parámetros en un resultado publicado sobre máquinas de una cinta. Antes de intentar una transferencia, revisar los cuantificadores y los costos de longitud.
 
+[08](08-obstruccion-transferencia-local.md) demuestra una limitación para transferir umbrales mediante circuitos de consulta pequeños y da una cota necesaria sobre sus recursos.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
@@ -20,6 +22,7 @@ Desde la raíz ejecutar
 python -B research/tseitin_width_check.py
 python -B research/mcsp_prefix_check.py
 python -B research/mcsp_stream_merge_check.py
+python -B research/mcsp_threshold_check.py
 ```
 
 Los scripts verifican instancias finitas. Las demostraciones generales y sus hipótesis están en los documentos. Ninguna de estas notas demuestra P ≠ NP. Las formalizaciones locales y la revisión de las fuentes siguen siendo tareas independientes.
