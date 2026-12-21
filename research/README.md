@@ -130,3 +130,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [48](48-paridad-y-aridad-logaritmica.md) construye un muestreador para paridad de conjunciones de aridad logarítmica. Ejecutar `python -B research/parity_log_sampler_check.py` para las comprobaciones finitas.
 
 [49](49-simetria-periodica.md) extiende el muestreador a funciones periódicas del conteo de conjunciones. Ejecutar `python -B research/periodic_symmetric_sampler_check.py`.
+
+[50](50-potencias-primas.md) aplica generadores para polinomios sobre campos primos a conteos módulo potencias primas de aridad fija. Ejecutar `python -B research/prime_power_digits_check.py` para comprobar la reducción de dígitos.
