@@ -124,3 +124,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [45](45-muestreo-simetrico-uniforme.md) combina generadores de correlación con muestreo uniforme para una clase de circuitos simétricos. La deducción usa dos teoremas externos y deja abierta la extensión a `ACC⁰`.
 
 [46](46-muestreo-con-pocas-puertas.md) extiende el muestreo a puertas simétricas y umbral intercaladas bajo un presupuesto de puertas. `python -B research/nw_gate_budget_check.py` comprueba ejemplos de las desigualdades de exponentes.
+
+[47](47-presupuestos-kumar.md) aplica las cotas de Kumar a presupuestos mayores para cada tipo de puerta por separado.

@@ -18,3 +18,9 @@ if __name__ == "__main__":
                        (Fraction(12, 100), Fraction(49, 100))):
         ratio = check_budget(eta, delta, sigma)
         print(f"eta={eta}, delta={delta}, B/tau={ratio}")
+    for family, sigma, eta, delta in (
+        ("SYM", Fraction(99, 100), Fraction(49, 100), Fraction(499, 1000)),
+        ("THR", Fraction(49, 100), Fraction(24, 100), Fraction(499, 1000)),
+    ):
+        ratio = check_budget(eta, delta, sigma)
+        print(f"{family}: eta={eta}, delta={delta}, B/tau={ratio}")
