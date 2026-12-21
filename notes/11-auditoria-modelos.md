@@ -513,6 +513,23 @@ Verificacion: lake build EXIT 0 (8731 jobs); axiomas
 composicion, [propext, Quot.sound] en la cota de tiempo; sin
 sorry; diff de Challenge = 0.
 
+### Ronda 22: descomposicion de exactlyOne y puente de hasTransitionB
+
+Nuevo CookLevinExactlyOne.lean: exactlyOne = atLeastOne ++
+atMostOne con cotas por parte (vars.length y
+2 * vars.length^2), encodeClausesSym (encodeSym es un alias),
+encodeClausesSym_length, exactlyOneSym_writeable (la escritura de
+la codificacion ya esta cubierta por writeListMachine) y
+hasTransitionB_iff_exists (puente booleano para el filtro).
+Subobjetivos 3 y 4 aparcados con firma completa:
+ExactlyOneMachineGoal y HasTransitionFilterGoal (ambos requieren
+una maquina con bucle / multiplicacion por contador variable,
+todavia no construida).
+
+Verificacion: lake build EXIT 0 (8732 jobs); axiomas
+[propext, Quot.sound] y [propext, Classical.choice, Quot.sound]
+(writeable); sin sorry; diff de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son

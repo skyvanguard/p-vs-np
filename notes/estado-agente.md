@@ -263,3 +263,16 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
 - Bloqueos: ninguno de build. Pendiente: multiplicar por contador
   variable (bucle) para stateVar/headVar/symVar; (3) generacion
   de exactlyOne; (4) filtro hasTransitionB.
+
+## Actualizacion ronda 22
+
+- Trabajo actual: CookLevinExactlyOne.lean (nuevo). Descomposicion
+  y cotas de exactlyOne, encodeClausesSym, escritura cubierta por
+  writeListMachine, puente de hasTransitionB.
+- Resultados verificados: lake build EXIT 0 (8732 jobs); axiomas
+  [propext, Quot.sound] / [propext, Classical.choice, Quot.sound];
+  sin sorry; enunciados de Challenge intactos.
+- Bloqueos: ninguno de build. Pendiente: maquina con bucle
+  (decremento + iteracion) para ExactlyOneMachineGoal y
+  HasTransitionFilterGoal; multiplicacion por contador variable
+  para stateVar/headVar/symVar.

@@ -259,6 +259,16 @@ salida se conservan (son el control negativo del proyecto).
     y [propext, Quot.sound] (cota de tiempo); lake build EXIT 0
     (8731 jobs). Estado: en curso.
 
+31. **2026-12-21 — Descomposicion de exactlyOne y puente de
+    hasTransitionB (ronda 22, subobjetivos 3-4).** Nuevo
+    CookLevinExactlyOne.lean con descomposicion y cotas por parte,
+    encodeClausesSym, exactlyOneSym_writeable y
+    hasTransitionB_iff_exists. ExactlyOneMachineGoal y
+    HasTransitionFilterGoal aparcados con firma completa: ambos
+    requieren maquina con bucle. Axiomas [propext, Quot.sound] /
+    [propext, Classical.choice, Quot.sound]; lake build EXIT 0
+    (8732 jobs). Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*
