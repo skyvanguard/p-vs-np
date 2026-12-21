@@ -406,4 +406,182 @@ theorem writeListConcat_computesInSteps {xs ys : List Symbol} {L : Nat}
     (writeListMachine_computesInSteps hys hL)
   exact ⟨_, _, _, _, hc, fun h0 len => rfl, fun h0 len => rfl⟩
 
+
+/-- Codificacion de un literal (v, b) como simbolo de cinta:
+    2 * v + (1 si b) + 1. Es inyectiva y positiva, lo que permite
+    escaneer la salida de encode con las primitivas que exigen
+    simboles > 0 (appendMachine, scanRightMachine). -/
+def litSym (lit : Lit) : Nat := 2 * lit.1 + (if lit.2 then 1 else 0) + 1
+
+theorem litSym_pos (lit : Lit) : 0 < litSym lit := by
+  obtain ⟨v, b⟩ := lit
+  cases b <;> simp [litSym]
+
+theorem litSym_inj {a b : Lit} (h : litSym a = litSym b) : a = b := by
+  obtain ⟨v₁, b₁⟩ := a
+  obtain ⟨v₂, b₂⟩ := b
+  have hv : v₁ = v₂ := by
+    unfold litSym at h
+    cases b₁ <;> cases b₂ <;> simp at h <;> omega
+  have hb : b₁ = b₂ := by
+    cases b₁ <;> cases b₂ <;> (try rfl) <;> (exfalso; simp [litSym] at h; omega)
+  rw [hv, hb]
+
+/-- encode como lista plana de simbolos: cada clausula se codifica
+    con litSym y se concatenan las clausulas en orden. La longitud
+    es la suma de las longitudes de las clausulas. -/
+def encodeSym (M : Machine) (input : List Symbol) (T : Nat) : List Symbol :=
+  (encode M input T).flatMap (fun clause => clause.map litSym)
+
+theorem encodeSym_length {M : Machine} {input : List Symbol} {T : Nat} :
+    (encodeSym M input T).length = ((encode M input T).map List.length).sum := by
+  simp [encodeSym, List.length_flatMap, List.length_map]
+
+theorem encodeSym_pos {M : Machine} {input : List Symbol} {T : Nat}
+    (s : Symbol) (hs : s ∈ encodeSym M input T) : 0 < s := by
+  simp only [encodeSym, List.mem_flatMap, List.mem_map] at hs
+  obtain ⟨clause, _hcl, lit, _hlit, rfl⟩ := hs
+  exact litSym_pos lit
+
+
+/-- Traza de scanRightMachine desde un cabezal inicial h0: escanea
+    hasta el final de la cinta y acepta escribiendo de vuelta el
+    blanco en la posicion input.length. -/
+def scanTraceFrom (input : List Symbol) (h0 t : Nat) : Config :=
+  if h0 + t ≤ input.length then (0, h0 + t, input)
+  else (1, input.length, updateTape input input.length 0)
+
+theorem scanTraceFrom_eq_of_le {input : List Symbol} {h0 t : Nat}
+    (h : h0 + t ≤ input.length) :
+    scanTraceFrom input h0 t = (0, h0 + t, input) := by
+  simp [scanTraceFrom, h]
+
+theorem scanTraceFrom_eq_of_lt {input : List Symbol} {h0 t : Nat}
+    (h : input.length < h0 + t) :
+    scanTraceFrom input h0 t = (1, input.length, updateTape input input.length 0) := by
+  simp [scanTraceFrom, Nat.not_le.mpr h]
+
+theorem scanFrom_step_of_lt {input : List Symbol} {L h0 t : Nat}
+    (hin : ∀ s ∈ input, 0 < s ∧ s < L) (h : h0 + t < input.length) :
+    Step (scanRightMachine L) (scanTraceFrom input h0 t)
+      (scanTraceFrom input h0 (t + 1)) := by
+  rw [scanTraceFrom_eq_of_le (Nat.le_of_lt h), scanTraceFrom_eq_of_le (by omega)]
+  have hmem : tapeAt input (h0 + t) ∈ input := tapeAt_mem h
+  have hlt : 0 < tapeAt input (h0 + t) ∧ tapeAt input (h0 + t) < L := hin _ hmem
+  refine ⟨0, tapeAt input (h0 + t), .Right, ?_, rfl, rfl, ?_⟩
+  · have htrans : (scanRightMachine L).trans 0 (tapeAt input (h0 + t)) =
+        [(0, tapeAt input (h0 + t), Move.Right)] := by
+      unfold scanRightMachine
+      simp [hlt.1.ne', hlt.2]
+    rw [htrans]
+    exact List.mem_singleton_self _
+  · show input = updateTape input (h0 + t) (tapeAt input (h0 + t))
+    exact (updateTape_tapeAt h).symm
+
+theorem scanFrom_step_length {input : List Symbol} {L h0 : Nat}
+    (h0le : h0 ≤ input.length) :
+    Step (scanRightMachine L) (scanTraceFrom input h0 (input.length - h0))
+      (scanTraceFrom input h0 (input.length - h0 + 1)) := by
+  have hle : h0 + (input.length - h0) = input.length := by omega
+  have hlt : input.length < h0 + (input.length - h0 + 1) := by omega
+  rw [show scanTraceFrom input h0 (input.length - h0) = (0, input.length, input) by
+      rw [scanTraceFrom_eq_of_le (by omega), hle],
+    scanTraceFrom_eq_of_lt hlt]
+  refine ⟨1, 0, .Stay, ?_, rfl, rfl, rfl⟩
+  have htrans : (scanRightMachine L).trans 0 (tapeAt input input.length) =
+      [(1, 0, Move.Stay)] := by
+    unfold scanRightMachine
+    rw [tapeAt_length]
+    simp
+  rw [htrans]
+  exact List.mem_singleton_self _
+
+/-- Componentes de la traza de scanRightMachine desde cualquier
+    cabezal h0 <= input.length, sobre cintas sin blancos. -/
+theorem scanFrom_trace_components {input : List Symbol} {L h0 : Nat}
+    (h0le : h0 ≤ input.length)
+    (hin : ∀ s ∈ input, 0 < s ∧ s < L) :
+    (scanTraceFrom input h0 0).1 = (scanRightMachine L).start ∧
+    (scanTraceFrom input h0 0).2.1 = h0 ∧
+    (scanTraceFrom input h0 0).2.2 = input ∧
+    (∀ t, t < input.length - h0 + 1 →
+      Step (scanRightMachine L) (scanTraceFrom input h0 t)
+        (scanTraceFrom input h0 (t + 1))) ∧
+    (∀ t, t < input.length - h0 + 1 → (scanTraceFrom input h0 t).1 ≠
+      (scanRightMachine L).accept) ∧
+    (∀ t, t ≤ input.length - h0 + 1 → (scanTraceFrom input h0 t).1 <
+      (scanRightMachine L).states.length) ∧
+    (scanTraceFrom input h0 (input.length - h0 + 1)).1 =
+      (scanRightMachine L).accept := by
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [scanTraceFrom_eq_of_le (by omega)]; rfl
+  · rw [scanTraceFrom_eq_of_le (by omega)]; simp
+  · rw [scanTraceFrom_eq_of_le (by omega)]
+  · intro t ht
+    rcases Nat.lt_or_ge (h0 + t) input.length with hlt | hge
+    · exact scanFrom_step_of_lt hin hlt
+    · have hte : t = input.length - h0 := by omega
+      rw [hte]
+      exact scanFrom_step_length h0le
+  · intro t ht
+    rw [scanTraceFrom_eq_of_le (by omega : h0 + t ≤ input.length)]
+    show (0 : Nat) ≠ 1
+    omega
+  · intro t ht
+    rcases (by omega : t ≤ input.length - h0 ∨ t = input.length - h0 + 1) with hle | hte
+    · rw [scanTraceFrom_eq_of_le (by omega : h0 + t ≤ input.length)]
+      show (0 : Nat) < (scanRightMachine L).states.length
+      simp [scanRightMachine]
+    · rw [hte, scanTraceFrom_eq_of_lt
+        (by omega : input.length < h0 + (input.length - h0 + 1))]
+      show (1 : Nat) < (scanRightMachine L).states.length
+      simp [scanRightMachine]
+  · rw [scanTraceFrom_eq_of_lt
+      (by omega : input.length < h0 + (input.length - h0 + 1))]; rfl
+
+/-- scanRightMachine cumple ComputesInSteps sobre cintas sin
+    blancos: escanea hasta el final y anexa un blanco. -/
+theorem scanRightMachine_computesInSteps {L : Nat} (hL : 1 ≤ L) :
+    ComputesInSteps (fun input => ∀ s ∈ input, 0 < s ∧ s < L)
+      (scanRightMachine L)
+      (fun _ input => updateTape input input.length 0)
+      (fun _ len => len)
+      (fun _ len => len + 1)
+      (fun h0 len => len - h0 + 1) := by
+  intro input hin h0 h0le
+  have hc := scanFrom_trace_components (input := input) (L := L) (h0 := h0) h0le hin
+  refine ⟨input.length - h0 + 1, Nat.le_refl _, scanTraceFrom input h0, ?_, ?_, ?_, ?_,
+    ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · exact hc.1
+  · exact hc.2.1
+  · exact hc.2.2.1
+  · exact hc.2.2.2.1
+  · exact hc.2.2.2.2.1
+  · exact hc.2.2.2.2.2.1
+  · exact hc.2.2.2.2.2.2
+  · rw [scanTraceFrom_eq_of_lt
+      (by omega : input.length < h0 + (input.length - h0 + 1))]
+  · rw [scanTraceFrom_eq_of_lt
+      (by omega : input.length < h0 + (input.length - h0 + 1))]
+  · simp [updateTape_length_end]
+
+
+/-- checkTransitionMachine como decisor: no es una funcion de
+    cinta (ComputesInSteps) sino un verificador de una entrada
+    codificada [q', s', moveCode mv, 0]. Acepta en 4 pasos si y solo
+    si la transicion lleva el cabezal de p a p'. La completitud es
+    checkTransition_acceptingTrace y la sonoridad es
+    checkTransition_sound (que fuerza las cuatro lecturas). -/
+theorem checkTransition_decides {q' s' p p' : Nat} {mv : Move} :
+    AcceptingTrace (checkTransitionMachine q' s' p p') [q', s', moveCode mv, 0] 4 ↔
+      moveHead p mv = p' := by
+  constructor
+  · intro h
+    have hsound := checkTransition_sound h
+    have h2 : tapeAt [q', s', moveCode mv, 0] 2 = moveCode mv := rfl
+    rw [h2, moveOfCode_moveCode] at hsound
+    exact hsound.2.2.1
+  · intro h
+    exact checkTransition_acceptingTrace h
+
 end PvsNP

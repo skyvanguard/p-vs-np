@@ -14,3 +14,4 @@ import Formalization.CookLevinEfficiency
 import Formalization.CookLevinWork
 import Formalization.CookLevinSimulation
 import Formalization.CookLevinAlgebra
+import Formalization.CookLevinCapstone

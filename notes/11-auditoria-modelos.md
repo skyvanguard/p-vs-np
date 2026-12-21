@@ -420,6 +420,32 @@ otras primitivas (scan, checkTransition como decisor) y definir
 la codificacion de Lit a simbolos para enunciar el capstone sobre
 encode.
 
+### Ronda 18: codificacion de literales, scanRightMachine y capstone parqueado
+
+- litSym (v, b) := 2 * v + (1 si b) + 1: inyectiva (litSym_inj) y
+  positiva (litSym_pos). encodeSym M input T es encode aplanado con
+  litSym; encodeSym_length reduce su longitud a la suma de las
+  longitudes de las clausulas, y encodeSym_pos garantiza simboles
+  > 0 para las primitivas de escaneo.
+- scanRightMachine_computesInSteps: nueva traza scanTraceFrom desde
+  cabezal h0 (escanea hasta input.length y anexa un blanco),
+  instanciada en ComputesInSteps sobre cintas sin blancos.
+- checkTransition_decides: checkTransitionMachine empaquetado como
+  decisor (completitud + sonoridad en una equivalencia sobre
+  AcceptingTrace de longitud 4), no como funcion de cinta.
+- CookLevinCapstone.lean (nuevo): objetivo parqueado
+  EncodeComputesGoal con firma completa (existe Menc determinista
+  con ComputesInSteps sobre encodeSym Msrc input (Tbound input.length)
+  y cotas PolyTimeBound), mas el corolario condicional
+  EncodeComputesGoal_imp_polyTimeBound. Sin sorry: el objetivo es
+  una definicion de Prop. Subobjetivos pendientes listados en el
+  archivo y en notes/07 (entrada 27).
+
+Verificacion: lake build EXIT 0 (8729 jobs); #print axioms de los
+teoremas nuevos: [propext, Quot.sound] o
+[propext, Classical.choice, Quot.sound]; sin sorry en los archivos
+nuevos; diff de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son

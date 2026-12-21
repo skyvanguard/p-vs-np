@@ -215,6 +215,19 @@ salida se conservan (son el control negativo del proyecto).
     Pendiente: codificacion de Lit a simbolos y capstone sobre encode.
     Estado: en curso.
 
+27. **2026-12-21 — Codificacion de literales, scan y capstone
+    parqueado (ronda 18).** En CookLevinAlgebra.lean: litSym /
+    litSym_inj / encodeSym / encodeSym_length; instancia
+    scanRightMachine_computesInSteps (scanTraceFrom); decisor
+    checkTransition_decides. Nuevo CookLevinCapstone.lean con el
+    objetivo parqueado EncodeComputesGoal (existe Menc determinista
+    con ComputesInSteps sobre encodeSym y cotas PolyTimeBound) y
+    corolario condicional; subobjetivos pendientes: (1) cota del
+    numero total de literales, (2) contadores de indices,
+    (3) generacion de exactlyOne, (4) filtro hasTransitionB,
+    (5) composicion de las 8 familias. Axiomas estandar, sin
+    sorryAx; lake build EXIT 0 (8729 jobs). Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

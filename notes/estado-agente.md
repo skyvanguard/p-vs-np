@@ -211,3 +211,17 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   Lit (par variable, signo) a simbolos de cinta para enunciar
   ComputesInSteps sobre encode; instanciar scanRightMachine y
   checkTransitionMachine (este como decisor, no como funcion).
+
+## Actualizacion ronda 18
+
+- Trabajo actual: CookLevinAlgebra.lean (litSym, encodeSym,
+  scanRightMachine_computesInSteps, checkTransition_decides) y
+  nuevo CookLevinCapstone.lean con EncodeComputesGoal parqueado.
+- Resultados verificados: lake build EXIT 0 (8729 jobs); axiomas
+  estandar; sin sorry en los archivos nuevos; enunciados de
+  Challenge intactos.
+- Bloqueos: ninguno de build. Proximos pasos: cota del numero
+  total de literales de encode (encodeSym_length la reduce a suma
+  de longitudes de clausulas) y contadores de indices
+  stateVar/headVar/symVar. El paso 5 de notes/10 sigue esperando
+  propuestas del otro agente.
