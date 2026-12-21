@@ -32,6 +32,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [21](21-distancia-entre-cabezales.md) cuantifica el costo de simular una entrada separada sobre una sola cinta.
 
+[22](22-paridades-adaptativas.md) acota la distancia frente a árboles adaptativos de consultas de paridad.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
@@ -58,6 +60,7 @@ python -B research/mcsp_polynomial_check.py
 python -B research/mcsp_recurrence_check.py
 python -B research/mcsp_product_check.py
 python -B research/mcsp_combination_check.py
+python -B research/mcsp_adaptive_parity_check.py
 python -B research/head_distance_check.py
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdCircuit.lean
 elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
