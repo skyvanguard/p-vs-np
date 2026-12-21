@@ -36,6 +36,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [23](23-adivinacion-efectiva.md) deriva un criterio suficiente para separar P y NP a partir de adivinación efectiva.
 
+[24](24-obstaculo-oraculo.md) construye un oráculo que impide relativizar la inclusión usada en ese criterio.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
