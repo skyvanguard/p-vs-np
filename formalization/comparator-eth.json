@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Formalization.ChallengeEth",
+  "solution_module": "Formalization.SolutionEth",
+  "theorem_names": [
+    "PvsNP.eth_imp_no_polyTime"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

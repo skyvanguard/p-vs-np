@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Formalization.ChallengeSat3Sat",
+  "solution_module": "Formalization.SolutionSat3Sat",
+  "theorem_names": [
+    "PvsNP.sat_iff_3cnf"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

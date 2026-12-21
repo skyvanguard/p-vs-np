@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Formalization.ChallengeClique",
+  "solution_module": "Formalization.SolutionClique",
+  "theorem_names": [
+    "PvsNP.sat_iff_clique"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

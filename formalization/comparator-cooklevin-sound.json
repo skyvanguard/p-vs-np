@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Formalization.ChallengeCookLevinSound",
+  "solution_module": "Formalization.SolutionCookLevinSound",
+  "theorem_names": [
+    "PvsNP.encode_sat_iff_acceptingTrace"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

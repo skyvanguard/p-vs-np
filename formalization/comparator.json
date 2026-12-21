@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Formalization.Challenge",
+  "solution_module": "Formalization.Solution",
+  "theorem_names": [
+    "PvsNP.deterministic_implies_InNP"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}

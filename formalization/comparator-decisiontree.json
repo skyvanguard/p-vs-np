@@ -1,0 +1,14 @@
+{
+  "challenge_module": "Formalization.ChallengeDecisionTree",
+  "solution_module": "Formalization.SolutionDecisionTree",
+  "theorem_names": [
+    "PvsNP.depth_ge_length_of_parity"
+  ],
+  "definition_names": [],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ],
+  "enable_nanoda": true
+}
