@@ -20,6 +20,10 @@ El lenguaje que recibe una lista explícita de posiciones, sus bits observados y
 
 Para cada ronda se conectan los bits de `x` de las posiciones elegidas a una copia del circuito de `K`, con las posiciones y los parámetros fijados. La conjunción de las `N` respuestas tiene tamaño `N^{1+o(1)}`. La búsqueda de la lista y la compilación proporcionan uniformidad en tiempo polinómico. Para longitudes que no sean potencias de dos se puede rechazar.
 
+## Consecuencia no uniforme
+
+Si `NP ⊆ P/poly`, el mismo lenguaje `K` tiene circuitos de tamaño polinómico en su longitud. Basta fijar una lista buena por longitud y conectar las `N` copias. Se obtiene `SIZE[N^{1+o(1)}]` sin garantizar que la lista o los circuitos se construyan en tiempo polinómico. Por tanto, una cota inferior no uniforme de `N^{1+δ}` para esta promesa implicaría `NP ⊄ P/poly`.
+
 ## Relación con la literatura
 
 Atserias y Müller estudian magnificación general y uniforme de MCSP en [Simple general magnification of circuit lower bounds](https://arxiv.org/abs/2503.24061), especialmente la sección 5. El teorema 27 usa una hipótesis de colapso distinta y alcanza parámetros constantes más precisos. El argumento anterior usa muestreo directo y sacrifica precisión en el exponente para obtener una consecuencia de P = NP en este régimen subpolinómico. No se afirma prioridad para esta observación.
