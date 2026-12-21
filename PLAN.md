@@ -1,5 +1,7 @@
 # Plan de investigación: P vs NP
 
+> **Próxima iteración:** seguir `notes/10-hoja-de-ruta-verificacion.md` antes de añadir nuevas formalizaciones. La revisión local del 21 de diciembre detectó un fallo de compilación y límites en los modelos de complejidad.
+
 **Objetivo:** construir, en este directorio, una base investigadora sólida y
 auditable sobre P vs NP: definiciones formales correctas, el mapa completo
 de lo demostrado, las barreras que limitan cualquier futura prueba, y un
