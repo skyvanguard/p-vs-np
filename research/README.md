@@ -62,6 +62,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [37](37-arboles-umbrales-mcsp.md) obtiene cotas para árboles e intersecciones de umbrales lineales.
 
+[38](38-ramificacion-una-lectura.md) excluye programas de ramificación de una lectura en orden fijo hasta una anchura cuantificada. Comprobar los casos finitos con `python -B research/mcsp_read_once_check.py`.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
