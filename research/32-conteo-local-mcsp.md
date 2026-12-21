@@ -33,3 +33,5 @@ El campo se puede construir en tiempo `2^{O(m)}=N^{o(1)}` enumerando y probando 
 Ejecutar `python -B research/mcsp_block_count_check.py`. Comprueba el sesgo y la propiedad de bloques para un campo pequeño y simula la selección con conteos perturbados dentro del factor permitido. La prueba general usa Parseval y el teorema de conteo citado.
 
 `research/LocalCounting.lean` formaliza el doble conteo, la selección por estimaciones y el agotamiento de candidatos. Desde `formalization/`, ejecutar `lake env lean ../research/LocalCounting.lean` con Mathlib instalado. El sesgo de los bloques y la hipótesis de complejidad permanecen en la demostración escrita.
+
+`research/BiasEnergy.lean` formaliza los caracteres de Walsh, Parseval, la contracción de promedios de traslaciones y la cota de bloques fallidos mediante `block_misses`. Ejecutar `lake env lean ../research/BiasEnergy.lean` desde `formalization/`. El teorema recibe como hipótesis la cota de sesgo de los desplazamientos. La construcción de campo que la satisface permanece en la prueba escrita y en la comprobación finita.
