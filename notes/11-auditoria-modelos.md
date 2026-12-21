@@ -545,6 +545,21 @@ Verificacion: lake build EXIT 0 (8733 jobs); axiomas
 [propext, Classical.choice, Quot.sound]; sin sorry; diff de
 Challenge = 0.
 
+### Ronda 24: decremento desde un cabezal arbitrario
+
+Nuevo CookLevinDecrementFrom.lean: decrementFromMachine
+(estados 0-4; el retorno al origen no puede apoyarse en el
+clamping de Nat en 0, asi que tras desmarcar hay una fase de
+retorno y una fase final de aceptacion) y decrementFromTrace
+sobre replicate n 1 partiendo de h0 (1 <= h0 < n), en
+2 * (n - h0) + 3 pasos, con decrementFrom_trace_components en
+forma reutilizable. Prerrequisito del bucle: decrementar el
+contador situado despues de la zona de trabajo.
+
+Verificacion: lake build EXIT 0 (8734 jobs); axiomas
+[propext, Classical.choice, Quot.sound] / [propext, Quot.sound];
+sin sorry; diff de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son

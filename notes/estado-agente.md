@@ -288,3 +288,15 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   itere un subprograma variablemente usando el decremento (para
   desparcar ExactlyOneMachineGoal y HasTransitionFilterGoal) y
   multiplicacion por contador variable.
+
+## Actualizacion ronda 24
+
+- Trabajo actual: CookLevinDecrementFrom.lean (nuevo). Decremento
+  de bloque unario desde h0 >= 1 con traza en componentes.
+- Resultados verificados: lake build EXIT 0 (8734 jobs); axiomas
+  [propext, Classical.choice, Quot.sound]; sin sorry; enunciados
+  de Challenge intactos.
+- Bloqueos: ninguno de build. Pendiente: maquina de bucle que
+  itere un subprograma variablemente (componer body + prueba y
+  decremento del contador) para desparcar
+  ExactlyOneMachineGoal y HasTransitionFilterGoal.

@@ -277,6 +277,13 @@ salida se conservan (son el control negativo del proyecto).
     [propext, Classical.choice, Quot.sound]; lake build EXIT 0
     (8733 jobs). Estado: en curso.
 
+33. **2026-12-21 — Decremento desde cabezal arbitrario (ronda 24).**
+    Nuevo CookLevinDecrementFrom.lean: decrementFromMachine y
+    decrementFrom_trace_components. Prerrequisito del bucle.
+    Axiomas [propext, Classical.choice, Quot.sound] /
+    [propext, Quot.sound]; lake build EXIT 0 (8734 jobs).
+    Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*
