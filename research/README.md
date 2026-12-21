@@ -79,3 +79,5 @@ elan run leanprover/lean4:v4.33.1 lean research/ThresholdFormula.lean
 Los scripts verifican instancias finitas. Las demostraciones generales y sus hipótesis están en los documentos. Ninguna de estas notas demuestra P ≠ NP. Las formalizaciones locales y la revisión de las fuentes siguen siendo tareas independientes.
 
 Para comprobar el conteo formal de [26](26-entradas-esenciales-mcsp.md), ejecutar `lake env lean ../research/EssentialInputs.lean` desde `formalization/` con Mathlib instalado.
+
+La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba con `lake env lean ../research/SamplingAmplification.lean` desde `formalization/`.
