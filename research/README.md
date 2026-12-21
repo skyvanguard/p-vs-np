@@ -116,3 +116,5 @@ Para comprobar el conteo formal de [26](26-entradas-esenciales-mcsp.md), ejecuta
 La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba con `lake env lean ../research/SamplingAmplification.lean` desde `formalization/`.
 
 [42](42-reducciones-locales-y-distancia.md) limita reducciones a la promesa aproximada mediante bloques sensibles disjuntos y dependencias de salida. Su prueba está en `LocalReductionBound.lean`.
+
+[43](43-reducciones-aleatorias-locales.md) extiende la cota a reducciones aleatorizadas con error en ambos lados y semillas compartidas.
