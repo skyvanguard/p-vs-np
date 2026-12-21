@@ -1,5 +1,14 @@
 -- Definiciones compartidas (Challenge y Solution importan SOLO este
 -- archivo). Enunciado legible por humanos, cf. notes/01 y notes/09.
+--
+-- AVISO DE FIDELIDAD (auditoría, notes/11): `InNP` aquí exige solo
+-- corrección (completitud + solidez) para un `Verifier` booleano y
+-- una cota de certificado `p`; NO exige que el verificador corra en
+-- tiempo polinómico. Con este enunciado, todo `L` es `InNP`
+-- (`deterministic_implies_InNP`), así que `InNP` no captura NP.
+-- La versión con el tiempo ligado a pasos de máquina está en
+-- `MachineTimeDefs.InNP_machine` (y `InP` para P). No citar
+-- `InNP` como si fuera NP sin esa precisión.
 
 namespace PvsNP
 

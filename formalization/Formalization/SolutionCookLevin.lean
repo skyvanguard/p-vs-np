@@ -70,6 +70,27 @@ theorem symVar_range {M : Machine} {input : List Symbol} {T t p s : Nat}
   rw [Nat.add_assoc]
   exact Nat.le_add_right _ _
 
+/-- Cota superior de `symVar`: el índice de una variable de símbolo
+    es polinómico en `T`, `Pmax` y los tamaños de la máquina (a
+    diferencia de `symVar_range`, que solo da la cota inferior). -/
+theorem symVar_lt {M : Machine} {input : List Symbol} {T t p s : Nat}
+    (ht : t ≤ T) (hp : p < Pmax input T) (hs : s < M.symbols.length) :
+    symVar M input T t p s <
+      (T + 1) * M.states.length + (T + 1) * Pmax input T +
+        ((T + 1) * Pmax input T + 1) * M.symbols.length := by
+  unfold symVar
+  have h1 : t * Pmax input T + p ≤ (T + 1) * Pmax input T := by
+    have hmul : t * Pmax input T ≤ T * Pmax input T := Nat.mul_le_mul_right _ ht
+    have hsucc : (T + 1) * Pmax input T = T * Pmax input T + Pmax input T := Nat.succ_mul _ _
+    omega
+  have h2 : (t * Pmax input T + p) * M.symbols.length ≤
+      ((T + 1) * Pmax input T) * M.symbols.length := Nat.mul_le_mul_right _ h1
+  have h3 : ((T + 1) * Pmax input T + 1) * M.symbols.length =
+      ((T + 1) * Pmax input T) * M.symbols.length + M.symbols.length := by
+    rw [Nat.add_mul, Nat.one_mul]
+  have hpos : 0 < M.symbols.length := by omega
+  omega
+
 /-- Exactamente uno: al menos una verdadera y a lo sumo una. -/
 theorem mul_add_inj {L a₁ a₂ b₁ b₂ : Nat} (h1 : b₁ < L) (h2 : b₂ < L)
     (h : a₁ * L + b₁ = a₂ * L + b₂) : a₁ = a₂ ∧ b₁ = b₂ := by
@@ -638,7 +659,9 @@ theorem length_filter_le {α : Type} {l : List α} {p : α → Bool} :
 theorem exactlyOne_length_le {vars : List Nat} :
     (exactlyOne vars).length ≤ 1 + vars.length ^ 2 := by
   unfold exactlyOne
-  rw [List.length_append, List.length_map]
+  -- The first summand is the singleton `[vars.map …]`, not a bare `map`:
+  -- simplify its length to `vars.length` before using the `flatMap` bound.
+  simp only [List.length_append, List.length_cons, List.length_nil]
   have h2 : (vars.flatMap (fun v₁ => (vars.filter (fun v₂ => v₂ > v₁)).map
       (fun v₂ => [(v₁, false), (v₂, false)]))).length ≤ vars.length * vars.length := by
     apply length_flatMap_le
@@ -695,6 +718,238 @@ theorem symClauses_length_le {M : Machine} {input : List Symbol} {T : Nat} :
               exact h
           _ = Pmax input T * (1 + M.symbols.length ^ 2) := by simp
     _ = (T + 1) * Pmax input T * (1 + M.symbols.length ^ 2) := by simp [Nat.mul_assoc]
+
+-- Remaining families: each bound is a product of the sizes of the
+-- finite ranges enumerated by the family.  Together with the three
+-- bounds above they give the polynomial-size statement for `encode`:
+-- the size is polynomial in `T`, `Pmax input T` and the (fixed)
+-- machine sizes `M.states.length` / `M.symbols.length`.  See
+-- `notes/11-auditoria-modelos.md` for what is and is not claimed.
+
+theorem initialClauses_length_le {M : Machine} {input : List Symbol} {T : Nat} :
+    (initialClauses M input T).length ≤ 2 + input.length + (T + 1) := by
+  unfold initialClauses
+  simp only [List.length_append, List.length_cons, List.length_nil]
+  have hflat : ((List.range input.length).flatMap
+        (fun p => [[(symVar M input T 0 p (tapeAt input p), true)]])).length
+      ≤ input.length := by
+    calc ((List.range input.length).flatMap
+          (fun p => [[(symVar M input T 0 p (tapeAt input p), true)]])).length
+        ≤ (List.range input.length).length * 1 :=
+          length_flatMap_le (fun _ _ => by simp)
+      _ = input.length := by simp
+  have hmap : ((List.range' input.length (T + 1)).map
+        (fun p => [(symVar M input T 0 p 0, true)])).length = T + 1 := by
+    rw [List.length_map, List.length_range']
+  omega
+
+theorem acceptClauses_length_le {M : Machine} {T : Nat} :
+    (acceptClauses M T).length ≤ 1 := by simp [acceptClauses]
+
+theorem transitionClauses_length_le {M : Machine} {input : List Symbol} {T : Nat} :
+    (transitionClauses M input T).length ≤
+      T * M.states.length ^ 2 * M.symbols.length ^ 2 * Pmax input T ^ 2 := by
+  unfold transitionClauses
+  calc ((List.range T).flatMap (fun t =>
+        M.states.flatMap (fun q =>
+          M.symbols.flatMap (fun s =>
+            (List.range (Pmax input T)).flatMap (fun p =>
+              M.states.flatMap (fun q' =>
+                M.symbols.flatMap (fun s' =>
+                  ((List.range (Pmax input T)).filter
+                    (fun p' => !hasTransitionB M q s q' s' p p')).map
+                    (fun p' => [(stateVar M t q, false), (headVar M input T t p, false),
+                      (symVar M input T t p s, false), (stateVar M (t + 1) q', false),
+                      (symVar M input T (t + 1) p s', false),
+                      (headVar M input T (t + 1) p', false)])))))))).length
+      ≤ (List.range T).length * (M.states.length * (M.symbols.length *
+          (Pmax input T * (M.states.length * (M.symbols.length * Pmax input T))))) := by
+        apply length_flatMap_le; intro t _
+        calc (M.states.flatMap (fun q =>
+              M.symbols.flatMap (fun s =>
+                (List.range (Pmax input T)).flatMap (fun p =>
+                  M.states.flatMap (fun q' =>
+                    M.symbols.flatMap (fun s' =>
+                      ((List.range (Pmax input T)).filter
+                        (fun p' => !hasTransitionB M q s q' s' p p')).map
+                        (fun p' => [(stateVar M t q, false), (headVar M input T t p, false),
+                          (symVar M input T t p s, false), (stateVar M (t + 1) q', false),
+                          (symVar M input T (t + 1) p s', false),
+                          (headVar M input T (t + 1) p', false)]))))))).length
+            ≤ M.states.length * (M.symbols.length *
+                (Pmax input T * (M.states.length * (M.symbols.length * Pmax input T)))) := by
+              apply length_flatMap_le; intro q _
+              calc (M.symbols.flatMap (fun s =>
+                    (List.range (Pmax input T)).flatMap (fun p =>
+                      M.states.flatMap (fun q' =>
+                        M.symbols.flatMap (fun s' =>
+                          ((List.range (Pmax input T)).filter
+                            (fun p' => !hasTransitionB M q s q' s' p p')).map
+                            (fun p' => [(stateVar M t q, false), (headVar M input T t p, false),
+                              (symVar M input T t p s, false), (stateVar M (t + 1) q', false),
+                              (symVar M input T (t + 1) p s', false),
+                              (headVar M input T (t + 1) p', false)])))))).length
+                  ≤ M.symbols.length * (Pmax input T *
+                      (M.states.length * (M.symbols.length * Pmax input T))) := by
+                    apply length_flatMap_le; intro s _
+                    calc ((List.range (Pmax input T)).flatMap (fun p =>
+                          M.states.flatMap (fun q' =>
+                            M.symbols.flatMap (fun s' =>
+                              ((List.range (Pmax input T)).filter
+                                (fun p' => !hasTransitionB M q s q' s' p p')).map
+                                (fun p' => [(stateVar M t q, false), (headVar M input T t p, false),
+                                  (symVar M input T t p s, false), (stateVar M (t + 1) q', false),
+                                  (symVar M input T (t + 1) p s', false),
+                                  (headVar M input T (t + 1) p', false)]))))).length
+                        ≤ (List.range (Pmax input T)).length *
+                            (M.states.length * (M.symbols.length * Pmax input T)) := by
+                          apply length_flatMap_le; intro p _
+                          calc (M.states.flatMap (fun q' =>
+                                M.symbols.flatMap (fun s' =>
+                                  ((List.range (Pmax input T)).filter
+                                    (fun p' => !hasTransitionB M q s q' s' p p')).map
+                                    (fun p' => [(stateVar M t q, false), (headVar M input T t p, false),
+                                      (symVar M input T t p s, false), (stateVar M (t + 1) q', false),
+                                      (symVar M input T (t + 1) p s', false),
+                                      (headVar M input T (t + 1) p', false)])))).length
+                              ≤ M.states.length * (M.symbols.length * Pmax input T) := by
+                                apply length_flatMap_le; intro q' _
+                                calc (M.symbols.flatMap (fun s' =>
+                                      ((List.range (Pmax input T)).filter
+                                        (fun p' => !hasTransitionB M q s q' s' p p')).map
+                                        (fun p' => [(stateVar M t q, false), (headVar M input T t p, false),
+                                          (symVar M input T t p s, false), (stateVar M (t + 1) q', false),
+                                          (symVar M input T (t + 1) p s', false),
+                                          (headVar M input T (t + 1) p', false)]))).length
+                                    ≤ M.symbols.length * Pmax input T := by
+                                      apply length_flatMap_le; intro s' _
+                                      rw [List.length_map]
+                                      exact Nat.le_trans (List.length_filter_le _ _)
+                                        (by simp [List.length_range])
+                                  _ = M.symbols.length * Pmax input T := rfl
+                            _ = M.states.length * (M.symbols.length * Pmax input T) := rfl
+                      _ = Pmax input T * (M.states.length * (M.symbols.length * Pmax input T)) := by
+                          simp [List.length_range]
+                _ = M.symbols.length * (Pmax input T *
+                    (M.states.length * (M.symbols.length * Pmax input T))) := rfl
+          _ = M.states.length * (M.symbols.length *
+              (Pmax input T * (M.states.length * (M.symbols.length * Pmax input T)))) := rfl
+    _ = T * M.states.length ^ 2 * M.symbols.length ^ 2 * Pmax input T ^ 2 := by
+        rw [List.length_range, Nat.pow_two, Nat.pow_two, Nat.pow_two]
+        ac_rfl
+
+theorem frameClauses_length_le {M : Machine} {input : List Symbol} {T : Nat} :
+    (frameClauses M input T).length ≤
+      T * M.states.length * M.symbols.length ^ 2 * Pmax input T ^ 2 := by
+  unfold frameClauses
+  calc ((List.range T).flatMap (fun t =>
+        M.states.flatMap (fun q =>
+          M.symbols.flatMap (fun s =>
+            (List.range (Pmax input T)).flatMap (fun p =>
+              ((List.range (Pmax input T)).filter (fun p' => p' ≠ p)).flatMap (fun p' =>
+                M.symbols.map (fun s' =>
+                  [(stateVar M t q, false), (headVar M input T t p, false),
+                    (symVar M input T t p s, false), (symVar M input T t p' s', false),
+                    (symVar M input T (t + 1) p' s', true)]))))))).length
+      ≤ (List.range T).length * (M.states.length * (M.symbols.length *
+          (Pmax input T * (Pmax input T * M.symbols.length)))) := by
+        apply length_flatMap_le; intro t _
+        calc (M.states.flatMap (fun q =>
+              M.symbols.flatMap (fun s =>
+                (List.range (Pmax input T)).flatMap (fun p =>
+                  ((List.range (Pmax input T)).filter (fun p' => p' ≠ p)).flatMap (fun p' =>
+                    M.symbols.map (fun s' =>
+                      [(stateVar M t q, false), (headVar M input T t p, false),
+                        (symVar M input T t p s, false), (symVar M input T t p' s', false),
+                        (symVar M input T (t + 1) p' s', true)])))))).length
+            ≤ M.states.length * (M.symbols.length *
+                (Pmax input T * (Pmax input T * M.symbols.length))) := by
+              apply length_flatMap_le; intro q _
+              calc (M.symbols.flatMap (fun s =>
+                    (List.range (Pmax input T)).flatMap (fun p =>
+                      ((List.range (Pmax input T)).filter (fun p' => p' ≠ p)).flatMap (fun p' =>
+                        M.symbols.map (fun s' =>
+                          [(stateVar M t q, false), (headVar M input T t p, false),
+                            (symVar M input T t p s, false), (symVar M input T t p' s', false),
+                            (symVar M input T (t + 1) p' s', true)]))))).length
+                  ≤ M.symbols.length * (Pmax input T * (Pmax input T * M.symbols.length)) := by
+                    apply length_flatMap_le; intro s _
+                    calc ((List.range (Pmax input T)).flatMap (fun p =>
+                          ((List.range (Pmax input T)).filter (fun p' => p' ≠ p)).flatMap (fun p' =>
+                            M.symbols.map (fun s' =>
+                              [(stateVar M t q, false), (headVar M input T t p, false),
+                                (symVar M input T t p s, false), (symVar M input T t p' s', false),
+                                (symVar M input T (t + 1) p' s', true)])))).length
+                        ≤ (List.range (Pmax input T)).length * (Pmax input T * M.symbols.length) := by
+                          apply length_flatMap_le; intro p _
+                          calc (((List.range (Pmax input T)).filter (fun p' => p' ≠ p)).flatMap (fun p' =>
+                                M.symbols.map (fun s' =>
+                                  [(stateVar M t q, false), (headVar M input T t p, false),
+                                    (symVar M input T t p s, false), (symVar M input T t p' s', false),
+                                    (symVar M input T (t + 1) p' s', true)]))).length
+                              ≤ ((List.range (Pmax input T)).filter (fun p' => p' ≠ p)).length *
+                                  M.symbols.length := by
+                                apply length_flatMap_le; intro p' _
+                                rw [List.length_map]
+                                exact Nat.le_refl _
+                            _ ≤ Pmax input T * M.symbols.length := by
+                                apply Nat.mul_le_mul_right
+                                exact Nat.le_trans (List.length_filter_le _ _)
+                                  (by simp [List.length_range])
+                        _ = Pmax input T * (Pmax input T * M.symbols.length) := by
+                            simp [List.length_range]
+                _ = M.symbols.length * (Pmax input T * (Pmax input T * M.symbols.length)) := rfl
+          _ = M.states.length * (M.symbols.length *
+              (Pmax input T * (Pmax input T * M.symbols.length))) := rfl
+    _ = T * M.states.length * M.symbols.length ^ 2 * Pmax input T ^ 2 := by
+        rw [List.length_range, Nat.pow_two, Nat.pow_two]
+        ac_rfl
+
+theorem headContinuityClauses_length_le {M : Machine} {input : List Symbol} {T : Nat} :
+    (headContinuityClauses M input T).length ≤ T * Pmax input T ^ 2 := by
+  unfold headContinuityClauses
+  calc ((List.range T).flatMap (fun t =>
+        (List.range (Pmax input T)).flatMap (fun p =>
+          ((List.range (Pmax input T)).filter (fun p' => p' < p - 1 ∨ p < p' - 1)).map
+            (fun p' => [(headVar M input T t p, false), (headVar M input T (t + 1) p', false)])))).length
+      ≤ (List.range T).length * (Pmax input T * Pmax input T) := by
+        apply length_flatMap_le; intro t _
+        calc ((List.range (Pmax input T)).flatMap (fun p =>
+              ((List.range (Pmax input T)).filter (fun p' => p' < p - 1 ∨ p < p' - 1)).map
+                (fun p' => [(headVar M input T t p, false), (headVar M input T (t + 1) p', false)]))).length
+            ≤ (List.range (Pmax input T)).length * Pmax input T := by
+              apply length_flatMap_le; intro p _
+              rw [List.length_map]
+              exact Nat.le_trans (List.length_filter_le _ _) (by simp [List.length_range])
+          _ = Pmax input T * Pmax input T := by simp [List.length_range]
+    _ = T * Pmax input T ^ 2 := by
+        rw [List.length_range, Nat.pow_two]
+
+/-- Cota de tamaño de la codificación completa.  Es polinómica en
+    `T`, `Pmax input T` y los tamaños fijos de la máquina; con una
+    cota polinómica para `T` en la longitud de la entrada (como en
+    `NP_Language`) y `M` fija, esto da una cota polinómica en la
+    longitud de la entrada. -/
+theorem encode_length_le {M : Machine} {input : List Symbol} {T : Nat} :
+    (encode M input T).length ≤
+      (T + 1) * (1 + M.states.length ^ 2) +
+      (T + 1) * (1 + Pmax input T ^ 2) +
+      (T + 1) * Pmax input T * (1 + M.symbols.length ^ 2) +
+      (2 + input.length + (T + 1)) + 1 +
+      T * M.states.length ^ 2 * M.symbols.length ^ 2 * Pmax input T ^ 2 +
+      T * M.states.length * M.symbols.length ^ 2 * Pmax input T ^ 2 +
+      T * Pmax input T ^ 2 := by
+  have h1 := stateClauses_length_le (M := M) (T := T)
+  have h2 := headClauses_length_le (M := M) (input := input) (T := T)
+  have h3 := symClauses_length_le (M := M) (input := input) (T := T)
+  have h4 := initialClauses_length_le (M := M) (input := input) (T := T)
+  have h5 := acceptClauses_length_le (M := M) (T := T)
+  have h6 := transitionClauses_length_le (M := M) (input := input) (T := T)
+  have h7 := frameClauses_length_le (M := M) (input := input) (T := T)
+  have h8 := headContinuityClauses_length_le (M := M) (input := input) (T := T)
+  unfold encode
+  simp only [List.length_append]
+  omega
 
 end PvsNP
 
