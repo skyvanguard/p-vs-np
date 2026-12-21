@@ -34,6 +34,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [22](22-paridades-adaptativas.md) acota la distancia frente a árboles adaptativos de consultas de paridad.
 
+[23](23-adivinacion-efectiva.md) deriva un criterio suficiente para separar P y NP a partir de adivinación efectiva.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
