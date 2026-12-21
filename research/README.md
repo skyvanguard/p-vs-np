@@ -136,3 +136,5 @@ La amplificación finita de [25](25-mcsp-aproximado-uniforme.md) se comprueba co
 [51](51-modulos-compuestos.md) propone la transferencia a módulos compuestos con el preprint TR26-251. La verificación del texto completo queda pendiente. Ejecutar `python -B research/modular_conjunctions_check.py` para comprobar la reducción algebraica.
 
 [52](52-funciones-de-polinomios.md) construye un muestreador para funciones de varios polinomios binarios. Ejecutar `python -B research/joint_polynomial_sampler_check.py`.
+
+[53](53-obstruccion-semilla-sym.md) da una obstrucción por prefijos para generadores universales de semilla polilogarítmica y precisa cuándo afecta al muestreo sucinto. Ejecutar `python -B research/sym_plus_seed_obstruction_check.py`.
