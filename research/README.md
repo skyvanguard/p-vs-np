@@ -66,6 +66,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [39](39-ramificacion-cualquier-orden.md) amplía la cota de anchura a cualquier orden fijo elegido por el programa.
 
+[40](40-frontera-viva-circuitos.md) traduce la cota a órdenes topológicos con pocos valores vivos.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
