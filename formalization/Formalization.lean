@@ -16,3 +16,4 @@ import Formalization.CookLevinSimulation
 import Formalization.CookLevinAlgebra
 import Formalization.CookLevinCapstone
 import Formalization.CookLevinLiteralBound
+import Formalization.CookLevinCounters

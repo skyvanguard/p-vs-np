@@ -494,6 +494,25 @@ exactlyOne_totalLiterals_le, encode_totalLiterals_le y
 encodeSym_length_le_poly: [propext, Quot.sound]; sin sorry;
 diff de Challenge = 0.
 
+### Ronda 21: contadores unarios (subobjetivo 2)
+
+Nuevo CookLevinCounters.lean: ComputesInSteps0 (partida y regreso
+a cabezal 0, la forma que encaja con incrementReturnMachine) y
+ComputesInSteps0.compose. Instancias: incrementReturnMachine
+(replicate k 1 -> replicate (k+1) 1 en 2k+2 pasos) e
+incrementManyMachine c (iteracion por composicion, tiempo
+2*c*len + c*c + 2*c, con PolyTimeBoundC/PolyTimeBoundC de tiempo
+y longitud de salida). Limite honesto: el dominio de
+incrementManyMachine excluye el contador vacio (el traspaso de la
+primera composicion exige cinta no vacia), y la multiplicacion por
+un contador variable (t * S en stateVar) aun requiere una maquina
+con bucle, no solo composicion fija.
+
+Verificacion: lake build EXIT 0 (8731 jobs); axiomas
+[propext, Classical.choice, Quot.sound] en las instancias de
+composicion, [propext, Quot.sound] en la cota de tiempo; sin
+sorry; diff de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son

@@ -251,3 +251,15 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
 - Bloqueos: ninguno de build. Proximos pasos: (2) contadores de
   indices stateVar/headVar/symVar como maquinas, (3) generacion
   de exactlyOne, (4) filtro hasTransitionB.
+
+## Actualizacion ronda 21
+
+- Trabajo actual: CookLevinCounters.lean (nuevo). Subobjetivo
+  2 cerrado en su alcance de composicion fija: contadores unarios
+  incrementales con ComputesInSteps0 y cotas polinomicas.
+- Resultados verificados: lake build EXIT 0 (8731 jobs); axiomas
+  [propext, Classical.choice, Quot.sound]; sin sorry; enunciados
+  de Challenge intactos.
+- Bloqueos: ninguno de build. Pendiente: multiplicar por contador
+  variable (bucle) para stateVar/headVar/symVar; (3) generacion
+  de exactlyOne; (4) filtro hasTransitionB.

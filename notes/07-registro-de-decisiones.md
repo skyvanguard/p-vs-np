@@ -250,6 +250,15 @@ salida se conservan (son el control negativo del proyecto).
     indices, generacion de exactlyOne, filtro hasTransitionB.
     Estado: en curso.
 
+30. **2026-12-21 — Contadores unarios (ronda 21, subobjetivo 2).**
+    Nuevo CookLevinCounters.lean: ComputesInSteps0 y su compose;
+    incrementReturnMachine e incrementManyMachine c como
+    ComputesInSteps0 con cotas polinomicas explicitas. Multiplicar
+    por un contador variable (t * S) queda como bucle pendiente.
+    Axiomas [propext, Classical.choice, Quot.sound] (composicion)
+    y [propext, Quot.sound] (cota de tiempo); lake build EXIT 0
+    (8731 jobs). Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*
