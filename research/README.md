@@ -56,6 +56,12 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [33](33-tiempo-np-mcsp.md) deriva condiciones temporales sobre NP para la construcción local.
 
+[34](34-sesgo-campo-finito.md) y [35](35-existencia-campo.md) verifican en Lean el sesgo y la existencia de los campos usados en los bloques.
+
+[36](36-ac0-cota-cuantitativa.md) amplía la cota de tamaño para profundidad AND/OR constante.
+
+[37](37-arboles-umbrales-mcsp.md) obtiene cotas para árboles e intersecciones de umbrales lineales.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
