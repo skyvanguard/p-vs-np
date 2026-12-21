@@ -269,6 +269,14 @@ salida se conservan (son el control negativo del proyecto).
     [propext, Classical.choice, Quot.sound]; lake build EXIT 0
     (8732 jobs). Estado: en curso.
 
+32. **2026-12-21 — Decremento de contador unario (ronda 23).**
+    Nuevo CookLevinDecrement.lean: decrementReturnMachine,
+    decrementReturn_acceptingTrace y
+    decrementReturnMachine_computesInSteps0. Prerrequisito del
+    bucle (iterar un numero variable de veces). Axiomas
+    [propext, Classical.choice, Quot.sound]; lake build EXIT 0
+    (8733 jobs). Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

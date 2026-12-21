@@ -276,3 +276,15 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   (decremento + iteracion) para ExactlyOneMachineGoal y
   HasTransitionFilterGoal; multiplicacion por contador variable
   para stateVar/headVar/symVar.
+
+## Actualizacion ronda 23
+
+- Trabajo actual: CookLevinDecrement.lean (nuevo). Decremento
+  de contador unario con traza explicita y ComputesInSteps0.
+- Resultados verificados: lake build EXIT 0 (8733 jobs); axiomas
+  [propext, Classical.choice, Quot.sound]; sin sorry; enunciados
+  de Challenge intactos.
+- Bloqueos: ninguno de build. Pendiente: maquina de bucle que
+  itere un subprograma variablemente usando el decremento (para
+  desparcar ExactlyOneMachineGoal y HasTransitionFilterGoal) y
+  multiplicacion por contador variable.

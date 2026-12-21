@@ -530,6 +530,21 @@ Verificacion: lake build EXIT 0 (8732 jobs); axiomas
 [propext, Quot.sound] y [propext, Classical.choice, Quot.sound]
 (writeable); sin sorry; diff de Challenge = 0.
 
+### Ronda 23: decremento de contador unario
+
+Nuevo CookLevinDecrement.lean: decrementReturnMachine (marca
+1 -> 2, borra la ultima celda y desmarca volviendo), traza
+explicita decrementReturnTrace en 2 * k + 2 pasos sobre
+replicate k 1 (k ≥ 1), decrementReturn_acceptingTrace y
+decrementReturnMachine_computesInSteps0 (replicate k 1 ->
+replicate (k - 1) 1 ++ [0, 0], cabezal a 0). Prerrequisito de
+la maquina con bucle: iterar un subprograma un numero variable
+de veces consumiendo un contador.
+
+Verificacion: lake build EXIT 0 (8733 jobs); axiomas
+[propext, Classical.choice, Quot.sound]; sin sorry; diff de
+Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son
