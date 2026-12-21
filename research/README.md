@@ -46,6 +46,8 @@ La ruta más directa hacia P ≠ NP de esta colección es la magnificación para
 
 [28](28-cotas-ac0-mcsp.md) aplica independencia limitada para excluir separadores AC⁰ de tamaño polinómico.
 
+[29](29-cotas-ac0-paridad-mcsp.md) extiende la exclusión a AC⁰[2] mediante funciones seudoaleatorias.
+
 ## Otras rutas
 
 - [01](01-resolucion-expansion.md) y [04](04-familia-expandente.md) desarrollan cotas conocidas para resolución y una familia probabilística. Son resultados de un modelo restringido.
