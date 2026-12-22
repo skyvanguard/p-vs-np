@@ -290,6 +290,12 @@ salida se conservan (son el control negativo del proyecto).
     [propext, Quot.sound]; lake build EXIT 0 (8735 jobs).
     Estado: en curso.
 
+35. **2026-12-22 — Maquina de bucle (ronda 26).**
+    Nuevo CookLevinLoop.lean: loopMachine, Valid, Deterministic,
+    LoopBody. Axiomas [propext, Classical.choice, Quot.sound] /
+    [propext, Quot.sound]; lake build EXIT 0 (8736 jobs).
+    Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

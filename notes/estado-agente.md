@@ -312,3 +312,15 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
 - Bloqueos: ninguno de build. Pendiente: maquina de bucle
   (composicion de cuerpo + decremento por induccion) para
   desparcar ExactlyOneMachineGoal y HasTransitionFilterGoal.
+
+## Actualizacion ronda 26
+
+- Trabajo actual: CookLevinLoop.lean (nuevo). loopMachine B w
+  con Valid y Deterministic; especificacion LoopBody.
+- Resultados verificados: lake build EXIT 0 (8736 jobs); axiomas
+  [propext, Classical.choice, Quot.sound]; sin sorry; enunciados
+  de Challenge intactos.
+- Bloqueos: ninguno de build. Pendiente: lemas de pasos por
+  fases (cuerpo, barrido, decremento, chequeo) e induccion
+  sobre k para desparcar ExactlyOneMachineGoal y
+  HasTransitionFilterGoal.

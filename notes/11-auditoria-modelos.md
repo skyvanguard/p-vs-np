@@ -574,6 +574,20 @@ Verificacion: lake build EXIT 0 (8735 jobs); axiomas
 [propext, Classical.choice, Quot.sound] / [propext, Quot.sound];
 sin sorry; diff de Challenge = 0.
 
+### Ronda 26: la maquina de bucle
+
+Nuevo CookLevinLoop.lean: loopMachine B w (estados de B ++
+barrido derecho de w pasos ++ decremento embebido de
+decrementFromMachine ++ chequeo ++ barrido izquierdo ++
+aceptacion). loopMachine_valid (requiere 3 <= B.symbols.length)
+y loopMachine_deterministic; especificacion LoopBody del
+cuerpo. El chequeo lee la celda w tras el decremento: 1 ->
+volver a B; 0 -> aceptar (con w = 0, directo a B.start).
+
+Verificacion: lake build EXIT 0 (8736 jobs); axiomas
+[propext, Classical.choice, Quot.sound] / [propext, Quot.sound];
+sin sorry; diff de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son

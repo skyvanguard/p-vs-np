@@ -21,3 +21,4 @@ import Formalization.CookLevinExactlyOne
 import Formalization.CookLevinDecrement
 import Formalization.CookLevinDecrementFrom
 import Formalization.CookLevinDecrementGeneral
+import Formalization.CookLevinLoop
