@@ -20,3 +20,4 @@ import Formalization.CookLevinCounters
 import Formalization.CookLevinExactlyOne
 import Formalization.CookLevinDecrement
 import Formalization.CookLevinDecrementFrom
+import Formalization.CookLevinDecrementGeneral

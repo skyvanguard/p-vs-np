@@ -300,3 +300,15 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   itere un subprograma variablemente (componer body + prueba y
   decremento del contador) para desparcar
   ExactlyOneMachineGoal y HasTransitionFilterGoal.
+
+## Actualizacion ronda 25
+
+- Trabajo actual: CookLevinDecrementGeneral.lean (nuevo).
+  Decremento de bloque unario en [h0, h0+k) sobre cinta
+  arbitraria, con componentes de traza.
+- Resultados verificados: lake build EXIT 0 (8735 jobs); axiomas
+  [propext, Classical.choice, Quot.sound]; sin sorry; enunciados
+  de Challenge intactos.
+- Bloqueos: ninguno de build. Pendiente: maquina de bucle
+  (composicion de cuerpo + decremento por induccion) para
+  desparcar ExactlyOneMachineGoal y HasTransitionFilterGoal.

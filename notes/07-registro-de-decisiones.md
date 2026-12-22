@@ -284,6 +284,12 @@ salida se conservan (son el control negativo del proyecto).
     [propext, Quot.sound]; lake build EXIT 0 (8734 jobs).
     Estado: en curso.
 
+34. **2026-12-22 — Decremento sobre cinta arbitraria (ronda 25).**
+    Nuevo CookLevinDecrementGeneral.lean. Prerrequisito del
+    bucle. Axiomas [propext, Classical.choice, Quot.sound] /
+    [propext, Quot.sound]; lake build EXIT 0 (8735 jobs).
+    Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

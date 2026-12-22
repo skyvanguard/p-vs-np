@@ -560,6 +560,20 @@ Verificacion: lake build EXIT 0 (8734 jobs); axiomas
 [propext, Classical.choice, Quot.sound] / [propext, Quot.sound];
 sin sorry; diff de Challenge = 0.
 
+### Ronda 25: decremento sobre cinta arbitraria
+
+Nuevo CookLevinDecrementGeneral.lean: decrementFromTraceGeneral
+(bloque de unos en [h0, h0 + k), celda h0 + k nula, celda
+h0 - 1 igual a 1) con decrementFromTraceGeneral_trace_components.
+El sufijo se modela como decSuffix = updateTape (drop (h0+k)
+input) 0 0: escribir 0 en la frontera reemplaza la cabeza del
+sufijo, no inserta un blanco. Ultimo primitivo reusable antes
+de la maquina de bucle.
+
+Verificacion: lake build EXIT 0 (8735 jobs); axiomas
+[propext, Classical.choice, Quot.sound] / [propext, Quot.sound];
+sin sorry; diff de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son
