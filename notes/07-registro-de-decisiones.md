@@ -296,6 +296,10 @@ salida se conservan (son el control negativo del proyecto).
     [propext, Quot.sound]; lake build EXIT 0 (8736 jobs).
     Estado: en curso.
 
+36. **2026-12-22 — Pasos por fases del bucle (ronda 27).**
+    Lemas de fases en CookLevinLoop.lean. lake build EXIT 0
+    (8736 jobs); sin sorry. Estado: en curso.
+
 ## Refutaciones y callejones sin salida
 
 *(Vacío al inicio. Se añadirá cada vez que una idea sea descartada.)*

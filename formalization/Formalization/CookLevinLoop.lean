@@ -36,7 +36,7 @@ def loopMachine (B : Machine) (w : Nat) : Machine where
     if hq : q ∈ B.states then
       (B.trans q s).map (fun tr =>
         if tr.1 = B.accept then
-          (if w = 0 then loopDecOff B w else B.states.length, tr.2.1, .Stay)
+          (if w = 0 then loopDecOff B w else B.states.length, tr.2.1, tr.2.2)
         else tr)
     else if hq : q ∈ List.map (fun i => B.states.length + i) (List.range w) then
       let i := q - B.states.length
@@ -54,7 +54,7 @@ def loopMachine (B : Machine) (w : Nat) : Machine where
     else if hq : q ∈ List.map (fun i => loopScanLOff B w + i) (List.range w) then
       let i := q - loopScanLOff B w
       if i + 1 < w then [(loopScanLOff B w + (i + 1), s, .Left)]
-      else [(B.start, s, .Stay)]
+      else [(B.start, s, .Left)]
     else if q = loopAccept B w then [(q, s, .Stay)]
     else []
 
@@ -198,7 +198,7 @@ theorem loopMachine_trans_body {B : Machine} {w q s : Nat} (hq : q ∈ B.states)
     (loopMachine B w).trans q s =
       (B.trans q s).map (fun tr =>
         if tr.1 = B.accept then
-          (if w = 0 then loopDecOff B w else B.states.length, tr.2.1, .Stay)
+          (if w = 0 then loopDecOff B w else B.states.length, tr.2.1, tr.2.2)
         else tr) := by
   unfold loopMachine
   dsimp only
@@ -249,7 +249,7 @@ theorem loopMachine_trans_scanL {B : Machine} {w q s : Nat}
     (loopMachine B w).trans q s =
       if (q - loopScanLOff B w) + 1 < w then
         [(loopScanLOff B w + ((q - loopScanLOff B w) + 1), s, .Left)]
-      else [(B.start, s, .Stay)] := by
+      else [(B.start, s, .Left)] := by
   unfold loopMachine
   dsimp only
   rw [dif_neg hq1, dif_neg hq2, dif_neg hq3, if_neg hq4, dif_pos hq5]
@@ -471,5 +471,276 @@ def LoopBody (B : Machine) (w : Nat) (f : List Symbol → List Symbol)
       (trace T).1 = B.accept ∧ (trace T).2.1 = 0 ∧
       (trace T).2.2 = f work ++ List.replicate k 1 ∧
       (f work).length = w
+
+
+/-- Un paso del cuerpo B que no acepta se levanta a loopMachine. -/
+theorem loopMachine_step_of_step {B : Machine} {w : Nat} {cfg cfg' : Config}
+    (hq : cfg.1 ∈ B.states) (hq' : cfg'.1 ≠ B.accept)
+    (hstep : Step B cfg cfg') : Step (loopMachine B w) cfg cfg' := by
+  obtain ⟨q', s', mv, htr, h1, h2, h3⟩ := hstep
+  refine ⟨q', s', mv, ?_, h1, h2, h3⟩
+  rw [loopMachine_trans_body hq, List.mem_map]
+  refine ⟨(q', s', mv), htr, ?_⟩
+  show (if q' = B.accept then
+      (if w = 0 then loopDecOff B w else B.states.length, s', mv) else (q', s', mv)) =
+    (q', s', mv)
+  rw [if_neg (by rw [← h1]; exact hq')]
+
+/-- El paso de aceptacion del cuerpo se redirige al barrido
+    (o al decremento si w = 0), conservando el movimiento. -/
+theorem loopMachine_step_of_accept {B : Machine} {w : Nat} {cfg cfg' : Config}
+    (hq : cfg.1 ∈ B.states) (hacc : cfg'.1 = B.accept)
+    (hstep : Step B cfg cfg') :
+    Step (loopMachine B w) cfg
+      ((if w = 0 then loopDecOff B w else B.states.length), cfg'.2.1, cfg'.2.2) := by
+  obtain ⟨q', s', mv, htr, h1, h2, h3⟩ := hstep
+  refine ⟨(if w = 0 then loopDecOff B w else B.states.length), s', mv, ?_, rfl, h2, h3⟩
+  rw [loopMachine_trans_body hq, List.mem_map]
+  refine ⟨(q', s', mv), htr, ?_⟩
+  show (if q' = B.accept then
+      (if w = 0 then loopDecOff B w else B.states.length, s', mv) else (q', s', mv)) =
+    ((if w = 0 then loopDecOff B w else B.states.length), s', mv)
+  rw [if_pos (by rw [← h1]; exact hacc)]
+
+/-- Un paso del barrido derecho: desde el estado i (cabezal i)
+    al estado i + 1 (cabezal i + 1). -/
+theorem loopMachine_step_scanR {B : Machine} {w i : Nat} {tape : List Symbol}
+    (hB : B.Valid) (hi : i < w) (hlt : i + 1 < w) (ht : i < tape.length) :
+    Step (loopMachine B w) (B.states.length + i, i, tape)
+      (B.states.length + (i + 1), i + 1, tape) := by
+  have hnot : B.states.length + i ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    simp only [List.length_range] at hmem
+    exact absurd (List.mem_range.mp hmem) (by omega)
+  refine ⟨ B.states.length + (i + 1), tape.getD i 0, .Right, ?_, rfl, ?_, ?_ ⟩
+  · rw [loopMachine_trans_scanR hnot (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩),
+      if_pos (by omega : (B.states.length + i - B.states.length) + 1 < w),
+      List.mem_singleton]
+    congr 1
+    · omega
+    all_goals rfl
+  · rfl
+  · exact (updateTape_tapeAt ht).symm
+
+/-- El paso final del barrido derecho: del estado w - 1 al
+    decremento (estado 0), quedando en el cabezal w. -/
+theorem loopMachine_step_scanR_end {B : Machine} {w : Nat} {tape : List Symbol}
+    (hB : B.Valid) (hw : 1 ≤ w) (ht : w - 1 < tape.length) :
+    Step (loopMachine B w) (B.states.length + (w - 1), w - 1, tape)
+      (loopDecOff B w, w - 1, tape) := by
+  have hnot : B.states.length + (w - 1) ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    simp only [List.length_range] at hmem
+    exact absurd (List.mem_range.mp hmem) (by omega)
+  refine ⟨ loopDecOff B w, tape.getD (w - 1) 0, .Stay, ?_, rfl, ?_, ?_ ⟩
+  · rw [loopMachine_trans_scanR hnot (List.mem_map.mpr ⟨w - 1, List.mem_range.mpr (by omega), rfl⟩),
+      if_neg (by omega : ¬ (B.states.length + (w - 1) - B.states.length) + 1 < w),
+      List.mem_singleton]
+    rfl
+  · rfl
+  · exact (updateTape_tapeAt ht).symm
+
+/-- Un paso del barrido izquierdo: desde el estado i (cabezal
+    w - i) al estado i + 1 (cabezal w - i - 1), o a B.start
+    si i + 1 = w. -/
+theorem loopMachine_step_scanL {B : Machine} {w i : Nat} {tape : List Symbol}
+    (hB : B.Valid) (hi : i < w) (hlt : i + 1 < w) (ht : w - i < tape.length) :
+    Step (loopMachine B w) (loopScanLOff B w + i, w - i, tape)
+      (loopScanLOff B w + (i + 1), w - i - 1, tape) := by
+  have hnot1 : loopScanLOff B w + i ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    have h2 := List.mem_range.mp hmem
+    have h3 : loopScanLOff B w = B.states.length + w + 6 := rfl
+    omega
+  have hnot2 : loopScanLOff B w + i ∉
+      List.map (fun i => B.states.length + i) (List.range w) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have : loopScanLOff B w = B.states.length + w + 6 := rfl
+    omega
+  have hnot3 : loopScanLOff B w + i ∉
+      List.map (fun i => loopDecOff B w + i) (List.range 5) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h1 : loopScanLOff B w = B.states.length + w + 6 := rfl
+    have h2 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  have hnot4 : loopScanLOff B w + i ≠ loopCheckOff B w := by
+    have h1 : loopScanLOff B w = B.states.length + w + 6 := rfl
+    have h2 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    omega
+  refine ⟨ loopScanLOff B w + (i + 1), tape.getD (w - i) 0, .Left, ?_, rfl, ?_, ?_ ⟩
+  · rw [loopMachine_trans_scanL hnot1 hnot2 hnot3 hnot4
+      (List.mem_map.mpr ⟨i, List.mem_range.mpr hi, rfl⟩),
+      if_pos (by
+        show (loopScanLOff B w + i - loopScanLOff B w) + 1 < w
+        omega), List.mem_singleton]
+    congr 1
+    · omega
+    all_goals rfl
+  · rfl
+  · exact (updateTape_tapeAt ht).symm
+
+/-- El paso final del barrido izquierdo: del estado w - 1 al
+    inicio del cuerpo, quedando en el cabezal 0. -/
+theorem loopMachine_step_scanL_end {B : Machine} {w : Nat} {tape : List Symbol}
+    (hB : B.Valid) (hw : 1 ≤ w) (ht : 1 < tape.length) :
+    Step (loopMachine B w) (loopScanLOff B w + (w - 1), 1, tape)
+      (B.start, 0, tape) := by
+  have hnot1 : loopScanLOff B w + (w - 1) ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    have h2 := List.mem_range.mp hmem
+    have h3 : loopScanLOff B w = B.states.length + w + 6 := rfl
+    omega
+  have hnot2 : loopScanLOff B w + (w - 1) ∉
+      List.map (fun i => B.states.length + i) (List.range w) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have : loopScanLOff B w = B.states.length + w + 6 := rfl
+    omega
+  have hnot3 : loopScanLOff B w + (w - 1) ∉
+      List.map (fun i => loopDecOff B w + i) (List.range 5) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h1 : loopScanLOff B w = B.states.length + w + 6 := rfl
+    have h2 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  have hnot4 : loopScanLOff B w + (w - 1) ≠ loopCheckOff B w := by
+    have h1 : loopScanLOff B w = B.states.length + w + 6 := rfl
+    have h2 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    omega
+  refine ⟨ B.start, tape.getD 1 0, .Left, ?_, rfl, ?_, ?_ ⟩
+  · rw [loopMachine_trans_scanL hnot1 hnot2 hnot3 hnot4
+      (List.mem_map.mpr ⟨w - 1, List.mem_range.mpr (by omega), rfl⟩),
+      if_neg (by
+        show ¬ (loopScanLOff B w + (w - 1) - loopScanLOff B w) + 1 < w
+        omega), List.mem_singleton]
+    rfl
+  · rfl
+  · exact (updateTape_tapeAt ht).symm
+
+
+theorem loopMachine_step_of_dec {B : Machine} {w d d' : Nat} {p : Nat} {tape : List Symbol} {s' : Symbol} {mv : Move}
+    (hB : B.Valid) (hd : d < 5) (hd' : d' ≠ 4)
+    (hstep : Step (decrementFromMachine 3) (d, p, tape) (d', moveHead p mv, updateTape tape p s')) :
+    Step (loopMachine B w) (loopDecOff B w + d, p, tape)
+      (loopDecOff B w + d', moveHead p mv, updateTape tape p s') := by
+  obtain ⟨d'', s'', mv', htr, h1, h2, h3⟩ := hstep
+  have hnot1 : loopDecOff B w + d ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    have h2' := List.mem_range.mp hmem
+    have h3 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  have hnot2 : loopDecOff B w + d ∉ List.map (fun i => B.states.length + i) (List.range w) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h3 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  have hqd : loopDecOff B w + d - loopDecOff B w = d := by omega
+  refine ⟨loopDecOff B w + d'', s'', mv', ?_, ?_, h2, h3⟩
+  · rw [loopMachine_trans_dec hnot1 hnot2 (List.mem_map.mpr ⟨d, List.mem_range.mpr hd, rfl⟩), hqd]
+    rw [List.mem_map]
+    refine ⟨(d'', s'', mv'), htr, ?_⟩
+    show (if d'' = 4 then (loopCheckOff B w, s'', .Stay) else (loopDecOff B w + d'', s'', mv')) =
+      (loopDecOff B w + d'', s'', mv')
+    rw [if_neg (by rw [← h1]; exact hd')]
+  · have h1' : d' = d'' := h1
+    show loopDecOff B w + d' = loopDecOff B w + d''
+    rw [h1']
+
+theorem loopMachine_step_dec_accept {B : Machine} {w d : Nat} {p : Nat} {tape : List Symbol} {s' : Symbol}
+    (hB : B.Valid) (hd : d < 5)
+    (hstep : Step (decrementFromMachine 3) (d, p, tape) (4, p, updateTape tape p s')) :
+    Step (loopMachine B w) (loopDecOff B w + d, p, tape)
+      (loopCheckOff B w, p, updateTape tape p s') := by
+  obtain ⟨d'', s'', mv', htr, h1, h2, h3⟩ := hstep
+  have hnot1 : loopDecOff B w + d ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    have h2' := List.mem_range.mp hmem
+    have h3 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  have hnot2 : loopDecOff B w + d ∉ List.map (fun i => B.states.length + i) (List.range w) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h3 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  have hqd : loopDecOff B w + d - loopDecOff B w = d := by omega
+  refine ⟨loopCheckOff B w, s'', .Stay, ?_, rfl, ?_, h3⟩
+  · rw [loopMachine_trans_dec hnot1 hnot2 (List.mem_map.mpr ⟨d, List.mem_range.mpr hd, rfl⟩), hqd]
+    rw [List.mem_map]
+    refine ⟨(d'', s'', mv'), htr, ?_⟩
+    show (if d'' = 4 then (loopCheckOff B w, s'', .Stay) else (loopDecOff B w + d'', s'', mv')) =
+      (loopCheckOff B w, s'', .Stay)
+    rw [if_pos (by rw [← h1])]
+  · rw [h2]
+    rfl
+
+theorem loopMachine_step_check_one {B : Machine} {w : Nat} {tape : List Symbol}
+    (hB : B.Valid) (hw : 1 ≤ w) (ht : w < tape.length) (htape : tapeAt tape w = 1) :
+    Step (loopMachine B w) (loopCheckOff B w, w, tape)
+      (loopScanLOff B w, w, tape) := by
+  have hnot1 : loopCheckOff B w ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    have h2' := List.mem_range.mp hmem
+    have h3 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    omega
+  have hnot2 : loopCheckOff B w ∉ List.map (fun i => B.states.length + i) (List.range w) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h3 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    omega
+  have hnot3 : loopCheckOff B w ∉ List.map (fun i => loopDecOff B w + i) (List.range 5) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h3 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    have h4 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  refine ⟨loopScanLOff B w, tapeAt tape w, .Stay, ?_, rfl, rfl, ?_⟩
+  · rw [loopMachine_trans_check hnot1 hnot2 hnot3 rfl, if_pos htape, if_neg (by omega : ¬ w = 0),
+      List.mem_singleton]
+  · exact (updateTape_tapeAt ht).symm
+
+theorem loopMachine_step_check_zero {B : Machine} {w : Nat} {tape : List Symbol}
+    (hB : B.Valid) (ht : w < tape.length) (htape : tapeAt tape w = 0) :
+    Step (loopMachine B w) (loopCheckOff B w, w, tape)
+      (loopAccept B w, w, tape) := by
+  have hnot1 : loopCheckOff B w ∉ B.states := by
+    intro hmem
+    rw [hB.2.2.2.1] at hmem
+    have h2' := List.mem_range.mp hmem
+    have h3 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    omega
+  have hnot2 : loopCheckOff B w ∉ List.map (fun i => B.states.length + i) (List.range w) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h3 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    omega
+  have hnot3 : loopCheckOff B w ∉ List.map (fun i => loopDecOff B w + i) (List.range 5) := by
+    intro hmem
+    obtain ⟨j, hj, hje⟩ := List.mem_map.mp hmem
+    rw [List.mem_range] at hj
+    have h3 : loopCheckOff B w = B.states.length + w + 5 := rfl
+    have h4 : loopDecOff B w = B.states.length + w := rfl
+    omega
+  refine ⟨loopAccept B w, tapeAt tape w, .Stay, ?_, rfl, rfl, ?_⟩
+  · rw [loopMachine_trans_check hnot1 hnot2 hnot3 rfl, if_neg (by rw [htape]; decide),
+      if_pos htape, List.mem_singleton]
+  · exact (updateTape_tapeAt ht).symm
 
 end PvsNP

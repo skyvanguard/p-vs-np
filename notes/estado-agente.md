@@ -324,3 +324,13 @@ literales sobre cinta en blanco en `xs.length + 1` pasos).
   fases (cuerpo, barrido, decremento, chequeo) e induccion
   sobre k para desparcar ExactlyOneMachineGoal y
   HasTransitionFilterGoal.
+
+## Actualizacion ronda 27
+
+- Trabajo actual: CookLevinLoop.lean. Lemas de pasos por
+  fases (cuerpo, barridos, decremento, chequeo) verdes.
+- Resultados verificados: lake build EXIT 0 (8736 jobs); sin
+  sorry; enunciados de Challenge intactos.
+- Bloqueos: ninguno de build. Pendiente: traza de una
+  iteracion y su propiedad de paso; induccion sobre k para
+  desparcar ExactlyOneMachineGoal y HasTransitionFilterGoal.

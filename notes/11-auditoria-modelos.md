@@ -588,6 +588,20 @@ Verificacion: lake build EXIT 0 (8736 jobs); axiomas
 [propext, Classical.choice, Quot.sound] / [propext, Quot.sound];
 sin sorry; diff de Challenge = 0.
 
+### Ronda 27: lemas de pasos por fases
+
+Lemas de fases en CookLevinLoop.lean: loopMachine_step_of_step
+y loopMachine_step_of_accept (cuerpo), loopMachine_step_scanR
+y scanR_end, loopMachine_step_scanL y scanL_end (barridos),
+loopMachine_step_of_dec y loopMachine_step_dec_accept
+(decremento embebido), loopMachine_step_check_one y
+loopMachine_step_check_zero (chequeo). Correccion de diseno:
+el barrido izquierdo final usa .Left (no .Stay) y el chequeo
+con w = 0 vuelve directo a B.start.
+
+Verificacion: lake build EXIT 0 (8736 jobs); sin sorry; diff
+de Challenge = 0.
+
 ## 7. Límites que se mantienen
 
 - Las equivalencias SAT/3-SAT, 3-SAT/CLIQUE y trazas/tableau son
